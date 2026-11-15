@@ -259,6 +259,24 @@ struct VulkanRenderer {
         }
 
         vkGetDeviceQueue(device, queueFamily, 0, &queue);
+                auto vertexCode = loadShader("shaders/cube.vert.spv");
+        auto fragmentCode = loadShader("shaders/cube.frag.spv");
+
+        if (vertexCode.empty() || fragmentCode.empty()) {
+            LOGE("Failed to load SPIR-V shaders");
+            return false;
+        }
+
+        vertexShader = createShaderModule(vertexCode);
+        fragmentShader = createShaderModule(fragmentCode);
+
+        if (vertexShader == VK_NULL_HANDLE ||
+            fragmentShader == VK_NULL_HANDLE) {
+            LOGE("Failed to create shader modules");
+            return false;
+        }
+
+        LOGI("SPIR-V shaders loaded successfully");
 
         VkSurfaceCapabilitiesKHR caps{};
         vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
