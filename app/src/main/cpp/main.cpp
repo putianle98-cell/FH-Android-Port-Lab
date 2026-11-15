@@ -942,6 +942,8 @@ struct VulkanRenderer {
             return false;
         }
 
+        startTime = std::chrono::steady_clock::now();
+         
         ready = true;
         LOGI("Vulkan renderer initialized");
         LOGI("Swapchain: %u x %u", extent.width, extent.height);
