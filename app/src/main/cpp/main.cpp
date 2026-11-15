@@ -1014,8 +1014,9 @@ if (submitResult != VK_SUCCESS) {
 
         result = vkQueuePresentKHR(queue, &present);
 
-        if (result != VK_SUCCESS) {
-            LOGE("Present failed: %d", result);
+        if (result != VK_SUCCESS &&
+    result != VK_SUBOPTIMAL_KHR) {
+    LOGE("Present failed: %d", result);
         }
     }
 
