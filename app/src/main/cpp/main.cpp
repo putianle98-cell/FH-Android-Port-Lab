@@ -82,6 +82,51 @@ struct VulkanRenderer {
 
     bool ready = false;
 
+    std::vector<uint32_t> loadShader(const char* filename) {
+        std::vector<uint32_t> code;
+
+        if (assetManager == nullptr) {
+            LOGE("Asset manager is null");
+            return code;
+        }
+
+        AAsset* asset = AAssetManager_open(
+            assetManager,
+            filename,
+            AASSET_MODE_BUFFER
+        );
+
+        if (asset == nullptr) {
+            LOGE("Shader asset not found: %s", filename);
+            return code;
+        }
+
+        off_t length = AAsset_getLength(asset);
+
+        if (length <= 0 || length % 4 != 0) {
+            LOGE("Invalid shader size: %s", filename);
+            AAsset_close(asset);
+            return code;
+        }
+
+        code.resize(static_cast<size_t>(length) / 4);
+
+        int64_t bytesRead = AAsset_read(
+            asset,
+            code.data(),
+            static_cast<size_t>(length)
+        );
+
+        AAsset_close(asset);
+
+        if (bytesRead != length) {
+            LOGE("Shader read failed: %s", filename);
+            code.clear();
+        }
+
+        return code;
+    }
+
     bool initialize(ANativeWindow* window) {
         VkApplicationInfo appInfo{
             VK_STRUCTURE_TYPE_APPLICATION_INFO
