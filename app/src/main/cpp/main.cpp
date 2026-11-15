@@ -1160,6 +1160,15 @@ if (submitResult != VK_SUCCESS) {
 
             vertexShader = VK_NULL_HANDLE;
             fragmentShader = VK_NULL_HANDLE;
+            fence = VK_NULL_HANDLE;
+            imageAvailable = VK_NULL_HANDLE;
+            renderFinished = VK_NULL_HANDLE;
+
+            commandPool = VK_NULL_HANDLE;
+
+            framebuffers.clear();
+            views.clear();
+            commands.clear();
         }
 
         if (surface && instance) {
