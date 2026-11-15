@@ -1067,10 +1067,14 @@ struct VulkanRenderer {
         submit.signalSemaphoreCount = 1;
         submit.pSignalSemaphores = &renderFinished;
 
-        if (vkQueueSubmit(queue, 1, &submit, fence) != VK_SUCCESS) {
-            LOGE("Queue submit failed");
-            return;
-        }
+        VkResult submitResult =
+    vkQueueSubmit(queue, 1, &submit, fence);
+
+if (submitResult != VK_SUCCESS) {
+    LOGE("Queue submit failed: %d", submitResult);
+    ready = false;
+    return;
+}
 
         VkPresentInfoKHR present{
             VK_STRUCTURE_TYPE_PRESENT_INFO_KHR
