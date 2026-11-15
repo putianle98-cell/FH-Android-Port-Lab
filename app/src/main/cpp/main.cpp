@@ -1149,6 +1149,17 @@ if (submitResult != VK_SUCCESS) {
             device = VK_NULL_HANDLE;
             gpu = VK_NULL_HANDLE;
             queue = VK_NULL_HANDLE;
+            graphicsPipeline = VK_NULL_HANDLE;
+            pipelineLayout = VK_NULL_HANDLE;
+
+            vertexBuffer = VK_NULL_HANDLE;
+            vertexMemory = VK_NULL_HANDLE;
+
+            indexBuffer = VK_NULL_HANDLE;
+            indexMemory = VK_NULL_HANDLE;
+
+            vertexShader = VK_NULL_HANDLE;
+            fragmentShader = VK_NULL_HANDLE;
         }
 
         if (surface && instance) {
