@@ -719,6 +719,38 @@ struct VulkanRenderer {
 
         views.resize(imageCount);
         framebuffers.resize(imageCount);
+         for (uint32_t i = 0; i < imageCount; i++) {
+    VkImageViewCreateInfo viewInfo{
+        VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO
+    };
+
+    viewInfo.image = images[i];
+    viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    viewInfo.format = format;
+
+    viewInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+    viewInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+    viewInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+    viewInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+
+    viewInfo.subresourceRange.aspectMask =
+        VK_IMAGE_ASPECT_COLOR_BIT;
+    viewInfo.subresourceRange.baseMipLevel = 0;
+    viewInfo.subresourceRange.levelCount = 1;
+    viewInfo.subresourceRange.baseArrayLayer = 0;
+    viewInfo.subresourceRange.layerCount = 1;
+
+    if (vkCreateImageView(
+            device,
+            &viewInfo,
+            nullptr,
+            &views[i]) != VK_SUCCESS) {
+        LOGE("Image view creation failed");
+        return false;
+    }
+}
+
+LOGI("Swapchain image views created");
 
         VkAttachmentDescription attachment{};
         attachment.format = format;
