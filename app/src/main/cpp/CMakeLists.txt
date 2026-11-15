@@ -10,26 +10,20 @@ set(NATIVE_APP_GLUE_DIR
 )
 
 add_library(
-    android_native_app_glue
-    STATIC
+    fh_port
+    SHARED
+    main.cpp
     "${NATIVE_APP_GLUE_DIR}/android_native_app_glue.c"
 )
 
 target_include_directories(
-    android_native_app_glue
-    PUBLIC
-    "${NATIVE_APP_GLUE_DIR}"
-)
-
-add_library(
     fh_port
-    SHARED
-    main.cpp
+    PRIVATE
+    "${NATIVE_APP_GLUE_DIR}"
 )
 
 target_link_libraries(
     fh_port
-    android_native_app_glue
     android
     log
     vulkan
