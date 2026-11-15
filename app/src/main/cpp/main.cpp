@@ -1,6 +1,7 @@
 
 #include <android/log.h>
 #include <android_native_app_glue.h>
+#include <android/asset_manager.h>
 
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_android.h>
@@ -8,10 +9,9 @@
 #include <vector>
 #include <cstring>
 #include <algorithm>
-
-#define LOG_TAG "FH_PORT_LAB"
-#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
-#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
+#include <cmath>
+#include <cstdint>
+#include <chrono>
 
 struct VulkanRenderer {
     VkInstance instance = VK_NULL_HANDLE;
