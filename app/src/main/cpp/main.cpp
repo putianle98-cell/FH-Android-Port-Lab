@@ -520,6 +520,7 @@ struct VulkanRenderer {
          }
 
      bool initialize(ANativeWindow* window) {
+         ready = false;
         VkApplicationInfo appInfo{
             VK_STRUCTURE_TYPE_APPLICATION_INFO
         };
