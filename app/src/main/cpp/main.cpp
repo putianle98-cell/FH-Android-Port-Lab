@@ -1123,11 +1123,6 @@ if (instance != VK_NULL_HANDLE) {
     vkDestroyInstance(instance, nullptr);
     instance = VK_NULL_HANDLE;
 }
-
-        if (instance) {
-            vkDestroyInstance(instance, nullptr);
-        }
-
         ready = false;
     }
 };
