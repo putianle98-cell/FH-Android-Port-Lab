@@ -718,24 +718,82 @@ struct VulkanRenderer {
         views.resize(imageCount);
         framebuffers.resize(imageCount);
 
-        for (uint32_t i = 0; i < imageCount; i++) {
-            VkImageViewCreateInfo viewInfo{
-                VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO
+            for (uint32_t i = 0; i < imageCount; i++) {
+            VkCommandBufferBeginInfo beginInfo{
+                VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO
             };
-            viewInfo.image = images[i];
-            viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
-            viewInfo.format = format;
-            viewInfo.subresourceRange.aspectMask =
-                VK_IMAGE_ASPECT_COLOR_BIT;
-            viewInfo.subresourceRange.levelCount = 1;
-            viewInfo.subresourceRange.layerCount = 1;
 
-            if (vkCreateImageView(
-                    device, &viewInfo, nullptr, &views[i]) != VK_SUCCESS) {
-                LOGE("Image view creation failed");
+            vkBeginCommandBuffer(commands[i], &beginInfo);
+
+            VkClearValue clear{};
+            clear.color = {{0.04f, 0.16f, 0.30f, 1.0f}};
+
+            VkRenderPassBeginInfo rpInfo{
+                VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO
+            };
+            rpInfo.renderPass = renderPass;
+            rpInfo.framebuffer = framebuffers[i];
+            rpInfo.renderArea.extent = extent;
+            rpInfo.clearValueCount = 1;
+            rpInfo.pClearValues = &clear;
+
+            vkCmdBeginRenderPass(
+                commands[i],
+                &rpInfo,
+                VK_SUBPASS_CONTENTS_INLINE
+            );
+
+            vkCmdBindPipeline(
+                commands[i],
+                VK_PIPELINE_BIND_POINT_GRAPHICS,
+                graphicsPipeline
+            );
+
+            VkDeviceSize offset = 0;
+
+            vkCmdBindVertexBuffers(
+                commands[i],
+                0,
+                1,
+                &vertexBuffer,
+                &offset
+            );
+
+            vkCmdBindIndexBuffer(
+                commands[i],
+                indexBuffer,
+                0,
+                VK_INDEX_TYPE_UINT16
+            );
+
+            PushConstants pc{};
+            buildMVP(0.5f, pc);
+
+            vkCmdPushConstants(
+                commands[i],
+                pipelineLayout,
+                VK_SHADER_STAGE_VERTEX_BIT,
+                0,
+                sizeof(PushConstants),
+                &pc
+            );
+
+            vkCmdDrawIndexed(
+                commands[i],
+                sizeof(cubeIndices) / sizeof(cubeIndices[0]),
+                1,
+                0,
+                0,
+                0
+            );
+
+            vkCmdEndRenderPass(commands[i]);
+
+            if (vkEndCommandBuffer(commands[i]) != VK_SUCCESS) {
+                LOGE("Command buffer recording failed");
                 return false;
             }
-        }
+                }
 
         VkAttachmentDescription attachment{};
         attachment.format = format;
