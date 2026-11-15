@@ -713,6 +713,23 @@ struct VulkanRenderer {
             LOGE("Render pass creation failed");
             return false;
         }
+         
+        if (!createCubeBuffers()) {
+            LOGE("Cube buffer initialization failed");
+            return false;
+        }
+
+        if (!createPipelineLayout()) {
+            LOGE("Pipeline layout initialization failed");
+            return false;
+        }
+
+        if (!createGraphicsPipeline()) {
+            LOGE("Graphics pipeline initialization failed");
+            return false;
+        }
+
+        LOGI("Cube rendering resources initialized");
 
         for (uint32_t i = 0; i < imageCount; i++) {
             VkFramebufferCreateInfo fbInfo{
