@@ -127,6 +127,36 @@ struct VulkanRenderer {
         return code;
     }
 
+    VkShaderModule createShaderModule(
+        const std::vector<uint32_t>& code
+    ) {
+        if (code.empty()) {
+            LOGE("Shader code is empty");
+            return VK_NULL_HANDLE;
+        }
+
+        VkShaderModuleCreateInfo info{
+            VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO
+        };
+
+        info.codeSize = code.size() * sizeof(uint32_t);
+        info.pCode = code.data();
+
+        VkShaderModule shader = VK_NULL_HANDLE;
+
+        if (vkCreateShaderModule(
+                device,
+                &info,
+                nullptr,
+                &shader
+            ) != VK_SUCCESS) {
+            LOGE("Shader module creation failed");
+            return VK_NULL_HANDLE;
+        }
+
+        return shader;
+    }
+
     bool initialize(ANativeWindow* window) {
         VkApplicationInfo appInfo{
             VK_STRUCTURE_TYPE_APPLICATION_INFO
