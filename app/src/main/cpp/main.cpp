@@ -1169,6 +1169,8 @@ if (submitResult != VK_SUCCESS) {
             framebuffers.clear();
             views.clear();
             commands.clear();
+            renderPass = VK_NULL_HANDLE;
+            swapchain = VK_NULL_HANDLE;
         }
 
         if (surface && instance) {
