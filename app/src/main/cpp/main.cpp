@@ -963,7 +963,11 @@ LOGI("Swapchain image views created");
     void draw() {
         if (!ready) return;
 
-        vkWaitForFences(device, 1, &fence, VK_TRUE, UINT64_MAX);
+        if (vkWaitForFences(
+        device, 1, &fence, VK_TRUE, UINT64_MAX) != VK_SUCCESS) {
+    LOGE("Fence wait failed");
+    return;
+        }
 
         uint32_t index = 0;
 
