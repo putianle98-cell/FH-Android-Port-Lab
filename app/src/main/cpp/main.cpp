@@ -461,6 +461,62 @@ struct VulkanRenderer {
         return true;
      }
 
+         void buildMVP(float angle, PushConstants& pc) {
+        const float c = cosf(angle);
+        const float s = sinf(angle);
+
+        const float aspect =
+            static_cast<float>(extent.width) /
+            static_cast<float>(extent.height);
+
+        const float f = 1.0f / tanf(45.0f * 3.14159265f / 360.0f);
+        const float nearPlane = 0.1f;
+        const float farPlane = 100.0f;
+
+        float model[16] = {
+             c,    0,   -s, 0,
+             s*0.5f, 0.8660254f, c*0.5f, 0,
+             s*0.8660254f, -0.5f, c*0.8660254f, 0,
+             0,    0,    0, 1
+        };
+
+        float view[16] = {
+            1,0,0,0,
+            0,1,0,0,
+            0,0,1,0,
+            0,0,-5,1
+        };
+
+        float projection[16] = {
+            f / aspect, 0, 0, 0,
+            0, -f, 0, 0,
+            0, 0, farPlane / (nearPlane - farPlane), -1,
+            0, 0, (nearPlane * farPlane) /
+                  (nearPlane - farPlane), 0
+        };
+
+        float temp[16]{};
+        float result[16]{};
+
+        auto multiply = [](const float* a, const float* b, float* out) {
+            for (int col = 0; col < 4; col++) {
+                for (int row = 0; row < 4; row++) {
+                    out[col * 4 + row] = 0;
+
+                    for (int k = 0; k < 4; k++) {
+                        out[col * 4 + row] +=
+                            a[k * 4 + row] * b[col * 4 + k];
+                    }
+                }
+            }
+        };
+
+        multiply(view, model, temp);
+        multiply(projection, temp, result);
+
+        memcpy(pc.mvp, result, sizeof(result));
+         }
+
      bool initialize(ANativeWindow* window) {
         VkApplicationInfo appInfo{
             VK_STRUCTURE_TYPE_APPLICATION_INFO
