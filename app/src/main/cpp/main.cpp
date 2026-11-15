@@ -81,6 +81,7 @@ struct VulkanRenderer {
     VkFence fence = VK_NULL_HANDLE;
 
     bool ready = false;
+    std::chrono::steady_clock::time_point startTime;
 
         uint32_t findMemoryType(
         uint32_t typeFilter,
