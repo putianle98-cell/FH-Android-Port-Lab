@@ -1173,9 +1173,15 @@ if (submitResult != VK_SUCCESS) {
             swapchain = VK_NULL_HANDLE;
         }
 
-        if (surface && instance) {
-            vkDestroySurfaceKHR(instance, surface, nullptr);
-        }
+        if (surface != VK_NULL_HANDLE && instance != VK_NULL_HANDLE) {
+    vkDestroySurfaceKHR(instance, surface, nullptr);
+    surface = VK_NULL_HANDLE;
+}
+
+if (instance != VK_NULL_HANDLE) {
+    vkDestroyInstance(instance, nullptr);
+    instance = VK_NULL_HANDLE;
+}
 
         if (instance) {
             vkDestroyInstance(instance, nullptr);
