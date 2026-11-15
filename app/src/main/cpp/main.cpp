@@ -1200,8 +1200,12 @@ static void handle_cmd(android_app* app, int32_t cmd) {
 
             renderer.assetManager = app->activity->assetManager;
 
-            renderer.initialize(app->window);
-            break;
+            if (!renderer.initialize(app->window)) {
+    LOGE("Vulkan initialization failed");
+    renderer.shutdown();
+}
+
+break;
 
         case APP_CMD_TERM_WINDOW:
             LOGI("Android window destroyed");
