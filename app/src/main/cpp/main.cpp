@@ -882,7 +882,10 @@ LOGI("Swapchain image views created");
     }
 
         bool recordCubeCommand(uint32_t index) {
-        vkResetCommandBuffer(commands[index], 0);
+        if (vkResetCommandBuffer(commands[index], 0) != VK_SUCCESS) {
+    LOGE("Command buffer reset failed");
+    return false;
+        }
 
         VkCommandBufferBeginInfo beginInfo{
             VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO
