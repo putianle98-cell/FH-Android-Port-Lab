@@ -1146,6 +1146,9 @@ if (submitResult != VK_SUCCESS) {
             if (swapchain) vkDestroySwapchainKHR(device, swapchain, nullptr);
 
             vkDestroyDevice(device, nullptr);
+            device = VK_NULL_HANDLE;
+            gpu = VK_NULL_HANDLE;
+            queue = VK_NULL_HANDLE;
         }
 
         if (surface && instance) {
