@@ -82,6 +82,112 @@ struct VulkanRenderer {
 
     bool ready = false;
 
+        uint32_t findMemoryType(
+        uint32_t typeFilter,
+        VkMemoryPropertyFlags properties
+    ) {
+        VkPhysicalDeviceMemoryProperties memoryProperties{};
+
+        vkGetPhysicalDeviceMemoryProperties(
+            gpu,
+            &memoryProperties
+        );
+
+        for (uint32_t i = 0;
+             i < memoryProperties.memoryTypeCount;
+             i++) {
+
+            if ((typeFilter & (1u << i)) &&
+                (memoryProperties.memoryTypes[i].propertyFlags
+                    & properties) == properties) {
+                return i;
+            }
+        }
+
+        LOGE("Suitable GPU memory type not found");
+        return UINT32_MAX;
+    }
+
+    bool createBuffer(
+        VkDeviceSize size,
+        VkBufferUsageFlags usage,
+        VkMemoryPropertyFlags properties,
+        VkBuffer& buffer,
+        VkDeviceMemory& memory
+    ) {
+        VkBufferCreateInfo bufferInfo{
+            VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO
+        };
+
+        bufferInfo.size = size;
+        bufferInfo.usage = usage;
+        bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+        if (vkCreateBuffer(
+                device,
+                &bufferInfo,
+                nullptr,
+                &buffer
+            ) != VK_SUCCESS) {
+            LOGE("Buffer creation failed");
+            return false;
+        }
+
+        VkMemoryRequirements requirements{};
+
+        vkGetBufferMemoryRequirements(
+            device,
+            buffer,
+            &requirements
+        );
+
+        uint32_t memoryType = findMemoryType(
+            requirements.memoryTypeBits,
+            properties
+        );
+
+        if (memoryType == UINT32_MAX) {
+            vkDestroyBuffer(device, buffer, nullptr);
+            buffer = VK_NULL_HANDLE;
+            return false;
+        }
+
+        VkMemoryAllocateInfo allocInfo{
+            VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO
+        };
+
+        allocInfo.allocationSize = requirements.size;
+        allocInfo.memoryTypeIndex = memoryType;
+
+        if (vkAllocateMemory(
+                device,
+                &allocInfo,
+                nullptr,
+                &memory
+            ) != VK_SUCCESS) {
+            LOGE("Buffer memory allocation failed");
+            vkDestroyBuffer(device, buffer, nullptr);
+            buffer = VK_NULL_HANDLE;
+            return false;
+        }
+
+        if (vkBindBufferMemory(
+                device,
+                buffer,
+                memory,
+                0
+            ) != VK_SUCCESS) {
+            LOGE("Buffer memory binding failed");
+            vkFreeMemory(device, memory, nullptr);
+            vkDestroyBuffer(device, buffer, nullptr);
+            memory = VK_NULL_HANDLE;
+            buffer = VK_NULL_HANDLE;
+            return false;
+        }
+
+        return true;
+    }
+
     std::vector<uint32_t> loadShader(const char* filename) {
         std::vector<uint32_t> code;
 
