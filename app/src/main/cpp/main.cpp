@@ -559,8 +559,11 @@ static VulkanRenderer renderer;
 
 static void handle_cmd(android_app* app, int32_t cmd) {
     switch (cmd) {
-        case APP_CMD_INIT_WINDOW:
+                case APP_CMD_INIT_WINDOW:
             LOGI("Android window created");
+
+            renderer.assetManager = app->activity->assetManager;
+
             renderer.initialize(app->window);
             break;
 
