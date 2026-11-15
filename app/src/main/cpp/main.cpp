@@ -315,6 +315,34 @@ struct VulkanRenderer {
         return shader;
     }
 
+        bool createPipelineLayout() {
+        VkPushConstantRange pushRange{};
+        pushRange.stageFlags =
+            VK_SHADER_STAGE_VERTEX_BIT;
+        pushRange.offset = 0;
+        pushRange.size = sizeof(PushConstants);
+
+        VkPipelineLayoutCreateInfo layoutInfo{
+            VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO
+        };
+
+        layoutInfo.pushConstantRangeCount = 1;
+        layoutInfo.pPushConstantRanges = &pushRange;
+
+        if (vkCreatePipelineLayout(
+                device,
+                &layoutInfo,
+                nullptr,
+                &pipelineLayout
+            ) != VK_SUCCESS) {
+            LOGE("Pipeline layout creation failed");
+            return false;
+        }
+
+        LOGI("Pipeline layout created");
+        return true;
+        }
+
     bool initialize(ANativeWindow* window) {
         VkApplicationInfo appInfo{
             VK_STRUCTURE_TYPE_APPLICATION_INFO
