@@ -849,30 +849,6 @@ LOGI("Swapchain image views created");
             return false;
         }
 
-            vkBeginCommandBuffer(commands[i], &beginInfo);
-
-            VkClearValue clear{};
-            clear.color = {{0.04f, 0.16f, 0.30f, 1.0f}};
-
-            VkRenderPassBeginInfo rpInfo{
-                VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO
-            };
-            rpInfo.renderPass = renderPass;
-            rpInfo.framebuffer = framebuffers[i];
-            rpInfo.renderArea.extent = extent;
-            rpInfo.clearValueCount = 1;
-            rpInfo.pClearValues = &clear;
-
-            vkCmdBeginRenderPass(
-                commands[i], &rpInfo, VK_SUBPASS_CONTENTS_INLINE);
-            vkCmdEndRenderPass(commands[i]);
-
-            if (vkEndCommandBuffer(commands[i]) != VK_SUCCESS) {
-                LOGE("Command buffer recording failed");
-                return false;
-            }
-        }
-
         VkSemaphoreCreateInfo semaphoreInfo{
             VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO
         };
