@@ -719,7 +719,6 @@ struct VulkanRenderer {
 
         views.resize(imageCount);
         framebuffers.resize(imageCount);
-                }
 
         VkAttachmentDescription attachment{};
         attachment.format = format;
