@@ -26,6 +26,7 @@ jobs:
           java-version: 17
 
 
+      
       - name: Install Android SDK components
         shell: bash
         run: |
@@ -43,11 +44,8 @@ jobs:
 
           yes | "$SDKMANAGER" --licenses || true
 
-          "$SDKMANAGER" --install \
-            "platforms;android-35" \
-            "build-tools;35.0.0" \
-            "ndk;27.2.12479018" \
-            "cmake;3.22.1"
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
 
             "platforms;android-35" \
             "build-tools;35.0.0" \
