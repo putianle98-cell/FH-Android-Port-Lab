@@ -1,19 +1,485 @@
 
 #include <android/log.h>
 #include <android_native_app_glue.h>
+
 #include <vulkan/vulkan.h>
+#include <vulkan/vulkan_android.h>
+
+#include <vector>
+#include <cstring>
+#include <algorithm>
 
 #define LOG_TAG "FH_PORT_LAB"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
+
+struct VulkanRenderer {
+    VkInstance instance = VK_NULL_HANDLE;
+    VkSurfaceKHR surface = VK_NULL_HANDLE;
+    VkPhysicalDevice gpu = VK_NULL_HANDLE;
+    VkDevice device = VK_NULL_HANDLE;
+
+    VkQueue queue = VK_NULL_HANDLE;
+    uint32_t queueFamily = 0;
+
+    VkSwapchainKHR swapchain = VK_NULL_HANDLE;
+    VkFormat format = VK_FORMAT_UNDEFINED;
+    VkExtent2D extent{};
+
+    std::vector<VkImage> images;
+    std::vector<VkImageView> views;
+    std::vector<VkFramebuffer> framebuffers;
+
+    VkRenderPass renderPass = VK_NULL_HANDLE;
+    VkCommandPool commandPool = VK_NULL_HANDLE;
+    std::vector<VkCommandBuffer> commands;
+
+    VkSemaphore imageAvailable = VK_NULL_HANDLE;
+    VkSemaphore renderFinished = VK_NULL_HANDLE;
+    VkFence fence = VK_NULL_HANDLE;
+
+    bool ready = false;
+
+    bool initialize(ANativeWindow* window) {
+        VkApplicationInfo appInfo{
+            VK_STRUCTURE_TYPE_APPLICATION_INFO
+        };
+        appInfo.pApplicationName = "FH Android Port Lab";
+        appInfo.apiVersion = VK_API_VERSION_1_0;
+
+        const char* extensions[] = {
+            VK_KHR_SURFACE_EXTENSION_NAME,
+            VK_KHR_ANDROID_SURFACE_EXTENSION_NAME
+        };
+
+        VkInstanceCreateInfo instanceInfo{
+            VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO
+        };
+        instanceInfo.pApplicationInfo = &appInfo;
+        instanceInfo.enabledExtensionCount = 2;
+        instanceInfo.ppEnabledExtensionNames = extensions;
+
+        if (vkCreateInstance(&instanceInfo, nullptr, &instance) != VK_SUCCESS) {
+            LOGE("Vulkan instance creation failed");
+            return false;
+        }
+
+        VkAndroidSurfaceCreateInfoKHR surfaceInfo{
+            VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR
+        };
+        surfaceInfo.window = window;
+
+        if (vkCreateAndroidSurfaceKHR(
+                instance, &surfaceInfo, nullptr, &surface) != VK_SUCCESS) {
+            LOGE("Android surface creation failed");
+            return false;
+        }
+
+        uint32_t count = 0;
+        vkEnumeratePhysicalDevices(instance, &count, nullptr);
+
+        if (count == 0) {
+            LOGE("No Vulkan GPU found");
+            return false;
+        }
+
+        std::vector<VkPhysicalDevice> devices(count);
+        vkEnumeratePhysicalDevices(instance, &count, devices.data());
+
+        for (auto candidate : devices) {
+            uint32_t familyCount = 0;
+            vkGetPhysicalDeviceQueueFamilyProperties(
+                candidate, &familyCount, nullptr);
+
+            std::vector<VkQueueFamilyProperties> families(familyCount);
+            vkGetPhysicalDeviceQueueFamilyProperties(
+                candidate, &familyCount, families.data());
+
+            for (uint32_t i = 0; i < familyCount; i++) {
+                VkBool32 present = VK_FALSE;
+                vkGetPhysicalDeviceSurfaceSupportKHR(
+                    candidate, i, surface, &present);
+
+                if ((families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) && present) {
+                    gpu = candidate;
+                    queueFamily = i;
+                    break;
+                }
+            }
+
+            if (gpu != VK_NULL_HANDLE) break;
+        }
+
+        if (gpu == VK_NULL_HANDLE) {
+            LOGE("No compatible graphics queue");
+            return false;
+        }
+
+        float priority = 1.0f;
+
+        VkDeviceQueueCreateInfo queueInfo{
+            VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO
+        };
+        queueInfo.queueFamilyIndex = queueFamily;
+        queueInfo.queueCount = 1;
+        queueInfo.pQueuePriorities = &priority;
+
+        const char* deviceExtensions[] = {
+            VK_KHR_SWAPCHAIN_EXTENSION_NAME
+        };
+
+        VkDeviceCreateInfo deviceInfo{
+            VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO
+        };
+        deviceInfo.queueCreateInfoCount = 1;
+        deviceInfo.pQueueCreateInfos = &queueInfo;
+        deviceInfo.enabledExtensionCount = 1;
+        deviceInfo.ppEnabledExtensionNames = deviceExtensions;
+
+        if (vkCreateDevice(gpu, &deviceInfo, nullptr, &device) != VK_SUCCESS) {
+            LOGE("Vulkan device creation failed");
+            return false;
+        }
+
+        vkGetDeviceQueue(device, queueFamily, 0, &queue);
+
+        VkSurfaceCapabilitiesKHR caps{};
+        vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
+            gpu, surface, &caps);
+
+        uint32_t formatCount = 0;
+        vkGetPhysicalDeviceSurfaceFormatsKHR(
+            gpu, surface, &formatCount, nullptr);
+
+        if (formatCount == 0) {
+            LOGE("No surface formats");
+            return false;
+        }
+
+        std::vector<VkSurfaceFormatKHR> formats(formatCount);
+        vkGetPhysicalDeviceSurfaceFormatsKHR(
+            gpu, surface, &formatCount, formats.data());
+
+        VkSurfaceFormatKHR selected = formats[0];
+
+        for (const auto& f : formats) {
+            if (f.format == VK_FORMAT_B8G8R8A8_UNORM) {
+                selected = f;
+                break;
+            }
+        }
+
+        format = selected.format;
+
+        if (caps.currentExtent.width != UINT32_MAX) {
+            extent = caps.currentExtent;
+        } else {
+            extent.width = std::clamp(
+                static_cast<uint32_t>(ANativeWindow_getWidth(window)),
+                caps.minImageExtent.width,
+                caps.maxImageExtent.width
+            );
+
+            extent.height = std::clamp(
+                static_cast<uint32_t>(ANativeWindow_getHeight(window)),
+                caps.minImageExtent.height,
+                caps.maxImageExtent.height
+            );
+        }
+
+        uint32_t imageCount = caps.minImageCount + 1;
+
+        if (caps.maxImageCount > 0 && imageCount > caps.maxImageCount) {
+            imageCount = caps.maxImageCount;
+        }
+
+        VkSwapchainCreateInfoKHR swapInfo{
+            VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR
+        };
+        swapInfo.surface = surface;
+        swapInfo.minImageCount = imageCount;
+        swapInfo.imageFormat = format;
+        swapInfo.imageColorSpace = selected.colorSpace;
+        swapInfo.imageExtent = extent;
+        swapInfo.imageArrayLayers = 1;
+        swapInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+        swapInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+        swapInfo.preTransform = caps.currentTransform;
+        swapInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+        swapInfo.presentMode = VK_PRESENT_MODE_FIFO_KHR;
+        swapInfo.clipped = VK_TRUE;
+
+        if (vkCreateSwapchainKHR(
+                device, &swapInfo, nullptr, &swapchain) != VK_SUCCESS) {
+            LOGE("Swapchain creation failed");
+            return false;
+        }
+
+        vkGetSwapchainImagesKHR(device, swapchain, &imageCount, nullptr);
+        images.resize(imageCount);
+        vkGetSwapchainImagesKHR(
+            device, swapchain, &imageCount, images.data());
+
+        views.resize(imageCount);
+        framebuffers.resize(imageCount);
+
+        for (uint32_t i = 0; i < imageCount; i++) {
+            VkImageViewCreateInfo viewInfo{
+                VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO
+            };
+            viewInfo.image = images[i];
+            viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+            viewInfo.format = format;
+            viewInfo.subresourceRange.aspectMask =
+                VK_IMAGE_ASPECT_COLOR_BIT;
+            viewInfo.subresourceRange.levelCount = 1;
+            viewInfo.subresourceRange.layerCount = 1;
+
+            if (vkCreateImageView(
+                    device, &viewInfo, nullptr, &views[i]) != VK_SUCCESS) {
+                LOGE("Image view creation failed");
+                return false;
+            }
+        }
+
+        VkAttachmentDescription attachment{};
+        attachment.format = format;
+        attachment.samples = VK_SAMPLE_COUNT_1_BIT;
+        attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        attachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+        VkAttachmentReference reference{};
+        reference.attachment = 0;
+        reference.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+        VkSubpassDescription subpass{};
+        subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+        subpass.colorAttachmentCount = 1;
+        subpass.pColorAttachments = &reference;
+
+        VkRenderPassCreateInfo renderInfo{
+            VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO
+        };
+        renderInfo.attachmentCount = 1;
+        renderInfo.pAttachments = &attachment;
+        renderInfo.subpassCount = 1;
+        renderInfo.pSubpasses = &subpass;
+
+        if (vkCreateRenderPass(
+                device, &renderInfo, nullptr, &renderPass) != VK_SUCCESS) {
+            LOGE("Render pass creation failed");
+            return false;
+        }
+
+        for (uint32_t i = 0; i < imageCount; i++) {
+            VkFramebufferCreateInfo fbInfo{
+                VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO
+            };
+            fbInfo.renderPass = renderPass;
+            fbInfo.attachmentCount = 1;
+            fbInfo.pAttachments = &views[i];
+            fbInfo.width = extent.width;
+            fbInfo.height = extent.height;
+            fbInfo.layers = 1;
+
+            if (vkCreateFramebuffer(
+                    device, &fbInfo, nullptr, &framebuffers[i]) != VK_SUCCESS) {
+                LOGE("Framebuffer creation failed");
+                return false;
+            }
+        }
+
+        VkCommandPoolCreateInfo poolInfo{
+            VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO
+        };
+        poolInfo.queueFamilyIndex = queueFamily;
+
+        if (vkCreateCommandPool(
+                device, &poolInfo, nullptr, &commandPool) != VK_SUCCESS) {
+            LOGE("Command pool creation failed");
+            return false;
+        }
+
+        commands.resize(imageCount);
+
+        VkCommandBufferAllocateInfo allocInfo{
+            VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO
+        };
+        allocInfo.commandPool = commandPool;
+        allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+        allocInfo.commandBufferCount = imageCount;
+
+        if (vkAllocateCommandBuffers(
+                device, &allocInfo, commands.data()) != VK_SUCCESS) {
+            LOGE("Command buffer allocation failed");
+            return false;
+        }
+
+        for (uint32_t i = 0; i < imageCount; i++) {
+            VkCommandBufferBeginInfo beginInfo{
+                VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO
+            };
+
+            vkBeginCommandBuffer(commands[i], &beginInfo);
+
+            VkClearValue clear{};
+            clear.color = {{0.04f, 0.16f, 0.30f, 1.0f}};
+
+            VkRenderPassBeginInfo rpInfo{
+                VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO
+            };
+            rpInfo.renderPass = renderPass;
+            rpInfo.framebuffer = framebuffers[i];
+            rpInfo.renderArea.extent = extent;
+            rpInfo.clearValueCount = 1;
+            rpInfo.pClearValues = &clear;
+
+            vkCmdBeginRenderPass(
+                commands[i], &rpInfo, VK_SUBPASS_CONTENTS_INLINE);
+            vkCmdEndRenderPass(commands[i]);
+
+            if (vkEndCommandBuffer(commands[i]) != VK_SUCCESS) {
+                LOGE("Command buffer recording failed");
+                return false;
+            }
+        }
+
+        VkSemaphoreCreateInfo semaphoreInfo{
+            VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO
+        };
+
+        if (vkCreateSemaphore(
+                device, &semaphoreInfo, nullptr, &imageAvailable) != VK_SUCCESS ||
+            vkCreateSemaphore(
+                device, &semaphoreInfo, nullptr, &renderFinished) != VK_SUCCESS) {
+            LOGE("Semaphore creation failed");
+            return false;
+        }
+
+        VkFenceCreateInfo fenceInfo{
+            VK_STRUCTURE_TYPE_FENCE_CREATE_INFO
+        };
+        fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+        if (vkCreateFence(
+                device, &fenceInfo, nullptr, &fence) != VK_SUCCESS) {
+            LOGE("Fence creation failed");
+            return false;
+        }
+
+        ready = true;
+        LOGI("Vulkan renderer initialized");
+        LOGI("Swapchain: %u x %u", extent.width, extent.height);
+
+        return true;
+    }
+
+    void draw() {
+        if (!ready) return;
+
+        vkWaitForFences(device, 1, &fence, VK_TRUE, UINT64_MAX);
+
+        uint32_t index = 0;
+
+        VkResult result = vkAcquireNextImageKHR(
+            device, swapchain, UINT64_MAX,
+            imageAvailable, VK_NULL_HANDLE, &index);
+
+        if (result != VK_SUCCESS) {
+            LOGE("Acquire image failed: %d", result);
+            return;
+        }
+
+        vkResetFences(device, 1, &fence);
+
+        VkPipelineStageFlags stage =
+            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+
+        VkSubmitInfo submit{
+            VK_STRUCTURE_TYPE_SUBMIT_INFO
+        };
+        submit.waitSemaphoreCount = 1;
+        submit.pWaitSemaphores = &imageAvailable;
+        submit.pWaitDstStageMask = &stage;
+        submit.commandBufferCount = 1;
+        submit.pCommandBuffers = &commands[index];
+        submit.signalSemaphoreCount = 1;
+        submit.pSignalSemaphores = &renderFinished;
+
+        if (vkQueueSubmit(queue, 1, &submit, fence) != VK_SUCCESS) {
+            LOGE("Queue submit failed");
+            return;
+        }
+
+        VkPresentInfoKHR present{
+            VK_STRUCTURE_TYPE_PRESENT_INFO_KHR
+        };
+        present.waitSemaphoreCount = 1;
+        present.pWaitSemaphores = &renderFinished;
+        present.swapchainCount = 1;
+        present.pSwapchains = &swapchain;
+        present.pImageIndices = &index;
+
+        result = vkQueuePresentKHR(queue, &present);
+
+        if (result != VK_SUCCESS) {
+            LOGE("Present failed: %d", result);
+        }
+    }
+
+    void shutdown() {
+        if (device != VK_NULL_HANDLE) {
+            vkDeviceWaitIdle(device);
+
+            if (fence) vkDestroyFence(device, fence, nullptr);
+            if (imageAvailable) vkDestroySemaphore(device, imageAvailable, nullptr);
+            if (renderFinished) vkDestroySemaphore(device, renderFinished, nullptr);
+
+            if (commandPool) vkDestroyCommandPool(device, commandPool, nullptr);
+
+            for (auto fb : framebuffers) {
+                vkDestroyFramebuffer(device, fb, nullptr);
+            }
+
+            if (renderPass) vkDestroyRenderPass(device, renderPass, nullptr);
+
+            for (auto view : views) {
+                vkDestroyImageView(device, view, nullptr);
+            }
+
+            if (swapchain) vkDestroySwapchainKHR(device, swapchain, nullptr);
+
+            vkDestroyDevice(device, nullptr);
+        }
+
+        if (surface && instance) {
+            vkDestroySurfaceKHR(instance, surface, nullptr);
+        }
+
+        if (instance) {
+            vkDestroyInstance(instance, nullptr);
+        }
+
+        ready = false;
+    }
+};
+
+static VulkanRenderer renderer;
 
 static void handle_cmd(android_app* app, int32_t cmd) {
     switch (cmd) {
         case APP_CMD_INIT_WINDOW:
-            LOGI("Native window initialized");
+            LOGI("Android window created");
+            renderer.initialize(app->window);
             break;
 
         case APP_CMD_TERM_WINDOW:
-            LOGI("Native window released");
+            LOGI("Android window destroyed");
+            renderer.shutdown();
             break;
 
         default:
@@ -25,15 +491,13 @@ void android_main(android_app* app) {
     app->onAppCmd = handle_cmd;
 
     LOGI("FH Android Port Lab started");
-    LOGI("ARM64 native runtime initialized");
-    LOGI("Vulkan headers loaded");
 
-    while (true) {
-        int events;
+    while (!app->destroyRequested) {
+        int events = 0;
         android_poll_source* source = nullptr;
 
         int result = ALooper_pollOnce(
-            -1,
+            renderer.ready ? 16 : -1,
             nullptr,
             &events,
             reinterpret_cast<void**>(&source)
@@ -43,10 +507,9 @@ void android_main(android_app* app) {
             source->process(app, source);
         }
 
-        if (app->destroyRequested) {
-            break;
-        }
+        renderer.draw();
     }
 
-    LOGI("Native application stopped");
+    renderer.shutdown();
+    LOGI("Application stopped");
 }
