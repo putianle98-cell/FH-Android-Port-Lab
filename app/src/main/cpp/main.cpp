@@ -981,9 +981,15 @@ LOGI("Swapchain image views created");
     return;
         }
 
-                if (!recordCubeCommand(index)) {
-            LOGE("Cube command recording failed");
-            return;
+        if (index >= commands.size() ||
+    index >= framebuffers.size()) {
+    LOGE("Invalid swapchain image index: %u", index);
+    return;
+}
+        
+        if (!recordCubeCommand(index)) {
+     LOGE("Cube command recording failed"); 
+     return;
                 }
         vkResetFences(device, 1, &fence);
 
