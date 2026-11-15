@@ -188,6 +188,58 @@ struct VulkanRenderer {
         return true;
     }
 
+    bool createCubeBuffers() {
+        VkDeviceSize vertexSize = sizeof(cubeVertices);
+        VkDeviceSize indexSize = sizeof(cubeIndices);
+
+        if (!createBuffer(
+                vertexSize,
+                VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+                VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+                vertexBuffer,
+                vertexMemory)) {
+            return false;
+        }
+
+        void* vertexData = nullptr;
+
+        if (vkMapMemory(
+                device, vertexMemory, 0,
+                vertexSize, 0, &vertexData) != VK_SUCCESS) {
+            LOGE("Vertex buffer mapping failed");
+            return false;
+        }
+
+        memcpy(vertexData, cubeVertices, sizeof(cubeVertices));
+        vkUnmapMemory(device, vertexMemory);
+
+        if (!createBuffer(
+                indexSize,
+                VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+                VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+                indexBuffer,
+                indexMemory)) {
+            return false;
+        }
+
+        void* indexData = nullptr;
+
+        if (vkMapMemory(
+                device, indexMemory, 0,
+                indexSize, 0, &indexData) != VK_SUCCESS) {
+            LOGE("Index buffer mapping failed");
+            return false;
+        }
+
+        memcpy(indexData, cubeIndices, sizeof(cubeIndices));
+        vkUnmapMemory(device, indexMemory);
+
+        LOGI("Cube vertex and index buffers created");
+        return true;
+    }
+
     std::vector<uint32_t> loadShader(const char* filename) {
         std::vector<uint32_t> code;
 
