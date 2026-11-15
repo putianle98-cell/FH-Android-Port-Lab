@@ -1089,6 +1089,37 @@ struct VulkanRenderer {
     void shutdown() {
         if (device != VK_NULL_HANDLE) {
             vkDeviceWaitIdle(device);
+            if (graphicsPipeline != VK_NULL_HANDLE) {
+            vkDestroyPipeline(device, graphicsPipeline, nullptr);
+        }
+
+        if (pipelineLayout != VK_NULL_HANDLE) {
+            vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
+        }
+
+        if (vertexBuffer != VK_NULL_HANDLE) {
+            vkDestroyBuffer(device, vertexBuffer, nullptr);
+        }
+
+        if (vertexMemory != VK_NULL_HANDLE) {
+            vkFreeMemory(device, vertexMemory, nullptr);
+        }
+
+        if (indexBuffer != VK_NULL_HANDLE) {
+            vkDestroyBuffer(device, indexBuffer, nullptr);
+        }
+
+        if (indexMemory != VK_NULL_HANDLE) {
+            vkFreeMemory(device, indexMemory, nullptr);
+        }
+
+        if (vertexShader != VK_NULL_HANDLE) {
+            vkDestroyShaderModule(device, vertexShader, nullptr);
+        }
+
+        if (fragmentShader != VK_NULL_HANDLE) {
+            vkDestroyShaderModule(device, fragmentShader, nullptr);
+        }
 
             if (fence) vkDestroyFence(device, fence, nullptr);
             if (imageAvailable) vkDestroySemaphore(device, imageAvailable, nullptr);
