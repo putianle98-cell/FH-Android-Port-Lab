@@ -1041,9 +1041,10 @@ struct VulkanRenderer {
             device, swapchain, UINT64_MAX,
             imageAvailable, VK_NULL_HANDLE, &index);
 
-        if (result != VK_SUCCESS) {
-            LOGE("Acquire image failed: %d", result);
-            return;
+        if (result != VK_SUCCESS &&
+    result != VK_SUBOPTIMAL_KHR) {
+    LOGE("Acquire image failed: %d", result);
+    return;
         }
 
                 if (!recordCubeCommand(index)) {
