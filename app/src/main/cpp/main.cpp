@@ -953,6 +953,82 @@ struct VulkanRenderer {
         return true;
     }
 
+        bool recordCubeCommand(uint32_t index) {
+        vkResetCommandBuffer(commands[index], 0);
+
+        VkCommandBufferBeginInfo beginInfo{
+            VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO
+        };
+
+        if (vkBeginCommandBuffer(
+                commands[index], &beginInfo) != VK_SUCCESS) {
+            LOGE("Command buffer begin failed");
+            return false;
+        }
+
+        VkClearValue clear{};
+        clear.color = {{0.04f, 0.16f, 0.30f, 1.0f}};
+
+        VkRenderPassBeginInfo rpInfo{
+            VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO
+        };
+
+        rpInfo.renderPass = renderPass;
+        rpInfo.framebuffer = framebuffers[index];
+        rpInfo.renderArea.extent = extent;
+        rpInfo.clearValueCount = 1;
+        rpInfo.pClearValues = &clear;
+
+        vkCmdBeginRenderPass(
+            commands[index],
+            &rpInfo,
+            VK_SUBPASS_CONTENTS_INLINE
+        );
+
+        vkCmdBindPipeline(
+            commands[index],
+            VK_PIPELINE_BIND_POINT_GRAPHICS,
+            graphicsPipeline
+        );
+
+        VkDeviceSize offset = 0;
+
+        vkCmdBindVertexBuffers(
+            commands[index], 0, 1, &vertexBuffer, &offset
+        );
+
+        vkCmdBindIndexBuffer(
+            commands[index], indexBuffer, 0, VK_INDEX_TYPE_UINT16
+        );
+
+        const auto now = std::chrono::steady_clock::now();
+
+        const float elapsed =
+            std::chrono::duration<float>(now - startTime).count();
+
+        PushConstants pc{};
+        buildMVP(elapsed, pc);
+
+        vkCmdPushConstants(
+            commands[index],
+            pipelineLayout,
+            VK_SHADER_STAGE_VERTEX_BIT,
+            0,
+            sizeof(PushConstants),
+            &pc
+        );
+
+        vkCmdDrawIndexed(
+            commands[index],
+            sizeof(cubeIndices) / sizeof(cubeIndices[0]),
+            1, 0, 0, 0
+        );
+
+        vkCmdEndRenderPass(commands[index]);
+
+        return vkEndCommandBuffer(commands[index]) == VK_SUCCESS;
+        }
+
     void draw() {
         if (!ready) return;
 
