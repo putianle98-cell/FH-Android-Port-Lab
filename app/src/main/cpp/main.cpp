@@ -849,11 +849,6 @@ LOGI("Swapchain image views created");
             return false;
         }
 
-        for (uint32_t i = 0; i < imageCount; i++) {
-            VkCommandBufferBeginInfo beginInfo{
-                VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO
-            };
-
             vkBeginCommandBuffer(commands[i], &beginInfo);
 
             VkClearValue clear{};
