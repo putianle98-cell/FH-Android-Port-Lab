@@ -1045,6 +1045,10 @@ struct VulkanRenderer {
             return;
         }
 
+                if (!recordCubeCommand(index)) {
+            LOGE("Cube command recording failed");
+            return;
+                }
         vkResetFences(device, 1, &fence);
 
         VkPipelineStageFlags stage =
