@@ -13,6 +13,35 @@
 #include <cstdint>
 #include <chrono>
 
+struct Vertex {
+    float position[3];
+    float color[3];
+};
+
+struct PushConstants {
+    float mvp[16];
+};
+
+static const Vertex cubeVertices[] = {
+    {{-1,-1,-1}, {1,0,0}},
+    {{ 1,-1,-1}, {0,1,0}},
+    {{ 1, 1,-1}, {0,0,1}},
+    {{-1, 1,-1}, {1,1,0}},
+    {{-1,-1, 1}, {1,0,1}},
+    {{ 1,-1, 1}, {0,1,1}},
+    {{ 1, 1, 1}, {1,1,1}},
+    {{-1, 1, 1}, {0.3f,0.7f,1}}
+};
+
+static const uint16_t cubeIndices[] = {
+    0,1,2, 2,3,0,
+    4,6,5, 6,4,7,
+    0,4,5, 5,1,0,
+    3,2,6, 6,7,3,
+    1,5,6, 6,2,1,
+    0,3,7, 7,4,0
+};
+
 struct VulkanRenderer {
     VkInstance instance = VK_NULL_HANDLE;
     VkSurfaceKHR surface = VK_NULL_HANDLE;
