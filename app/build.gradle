@@ -17,6 +17,12 @@ android {
         }
     }
     
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.persistent
+        }
+    }
+    
     defaultConfig {
         applicationId 'com.fhport.lab'
         minSdk 26
