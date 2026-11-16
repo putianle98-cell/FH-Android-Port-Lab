@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <application
-        android:label="FH Android Port Lab"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:hasCode="false">
+<application
+    android:label="FH Android Port Lab"
+    android:icon="@drawable/app_icon"
+    android:theme="@android:style/Theme.Material.Light.NoActionBar"
+    android:hasCode="false">
 
         <activity
             android:name="android.app.NativeActivity"
