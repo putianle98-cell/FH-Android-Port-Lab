@@ -1249,6 +1249,23 @@ if (submitResult != VK_SUCCESS) {
                 vkDestroyFramebuffer(device, fb, nullptr);
             }
 
+            if (depthView != VK_NULL_HANDLE) {
+                vkDestroyImageView(device, depthView, nullptr);
+                depthView = VK_NULL_HANDLE;
+            }
+
+            if (depthImage != VK_NULL_HANDLE) {
+                vkDestroyImage(device, depthImage, nullptr);
+                depthImage = VK_NULL_HANDLE;
+            }
+
+            if (depthMemory != VK_NULL_HANDLE) {
+                vkFreeMemory(device, depthMemory, nullptr);
+                depthMemory = VK_NULL_HANDLE;
+            }
+
+            depthFormat = VK_FORMAT_UNDEFINED;
+            
             if (renderPass) vkDestroyRenderPass(device, renderPass, nullptr);
 
             for (auto view : views) {
