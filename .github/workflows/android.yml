@@ -60,6 +60,7 @@ jobs:
         with:
           gradle-version: 8.9
 
+      
       - name: Compile Vulkan shaders
         run: |
           mkdir -p app/src/main/assets/shaders
@@ -69,8 +70,8 @@ jobs:
 
           glslc app/src/main/cpp/shaders/cube.frag \
             -o app/src/main/assets/shaders/cube.frag.spv
-            
-            - name: Generate signing keystore
+
+      - name: Generate signing keystore
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
@@ -93,7 +94,7 @@ jobs:
           name: FH-Signing-Keystore
           path: app/release-key.jks
           if-no-files-found: error
-          
+       
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
 
