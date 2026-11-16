@@ -948,20 +948,29 @@ if (vkCreateRenderPass(
         LOGI("Cube rendering resources initialized");
 
         for (uint32_t i = 0; i < imageCount; i++) {
-            VkFramebufferCreateInfo fbInfo{
-                VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO
-            };
-            fbInfo.renderPass = renderPass;
-            fbInfo.attachmentCount = 1;
-            fbInfo.pAttachments = &views[i];
-            fbInfo.width = extent.width;
-            fbInfo.height = extent.height;
-            fbInfo.layers = 1;
+            VkImageView framebufferAttachments[] = {
+    views[i],
+    depthView
+};
 
-            if (vkCreateFramebuffer(
-                    device, &fbInfo, nullptr, &framebuffers[i]) != VK_SUCCESS) {
-                LOGE("Framebuffer creation failed");
-                return false;
+VkFramebufferCreateInfo fbInfo{
+    VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO
+};
+
+fbInfo.renderPass = renderPass;
+fbInfo.attachmentCount = 2;
+fbInfo.pAttachments = framebufferAttachments;
+fbInfo.width = extent.width;
+fbInfo.height = extent.height;
+fbInfo.layers = 1;
+
+if (vkCreateFramebuffer(
+        device,
+        &fbInfo,
+        nullptr,
+        &framebuffers[i]) != VK_SUCCESS) {
+    LOGE("Framebuffer creation failed");
+    return false;
             }
         }
 
