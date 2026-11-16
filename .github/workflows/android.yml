@@ -70,6 +70,30 @@ jobs:
           glslc app/src/main/cpp/shaders/cube.frag \
             -o app/src/main/assets/shaders/cube.frag.spv
             
+            - name: Generate signing keystore
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ ! -f app/release-key.jks ]; then
+            keytool -genkeypair \
+              -v \
+              -keystore app/release-key.jks \
+              -alias fhport \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEYSTORE_PASSWORD" \
+              -dname "CN=FH Android Port Lab, OU=Development, O=FH, L=NA, ST=NA, C=US"
+          fi
+
+      - name: Upload signing keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: FH-Signing-Keystore
+          path: app/release-key.jks
+          if-no-files-found: error
+          
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
 
