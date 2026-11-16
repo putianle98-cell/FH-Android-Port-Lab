@@ -8,6 +8,15 @@ android {
     compileSdk 35
     ndkVersion '27.2.12479018'
 
+    signingConfigs {
+        persistent {
+            storeFile file('release-key.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'fhport'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+    
     defaultConfig {
         applicationId 'com.fhport.lab'
         minSdk 26
