@@ -573,6 +573,7 @@ depthStencil.stencilTestEnable = VK_FALSE;
         pipelineInfo.pRasterizationState = &raster;
         pipelineInfo.pMultisampleState = &multisample;
         pipelineInfo.pColorBlendState = &blend;
+        pipelineInfo.pDepthStencilState = &depthStencil;
         pipelineInfo.layout = pipelineLayout;
         pipelineInfo.renderPass = renderPass;
         pipelineInfo.subpass = 0;
