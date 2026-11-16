@@ -88,6 +88,17 @@ jobs:
               -dname "CN=FH Android Port Lab, OU=Development, O=FH, L=NA, ST=NA, C=US"
           fi
 
+      - name: Encode signing keystore
+        run: |
+          base64 -w 0 app/release-key.jks > app/release-key.base64.txt
+
+      - name: Upload encoded keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: FH-Signing-Keystore-Base64
+          path: app/release-key.base64.txt
+          if-no-files-found: error
+          
       - name: Upload signing keystore
         uses: actions/upload-artifact@v4
         with:
