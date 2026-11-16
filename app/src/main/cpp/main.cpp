@@ -94,6 +94,31 @@ struct VulkanRenderer {
     bool ready = false;
     std::chrono::steady_clock::time_point startTime;
 
+    VkFormat findDepthFormat() {
+    VkFormat candidates[] = {
+        VK_FORMAT_D32_SFLOAT,
+        VK_FORMAT_D24_UNORM_S8_UINT,
+        VK_FORMAT_D16_UNORM
+    };
+
+    for (VkFormat format : candidates) {
+        VkFormatProperties properties{};
+
+        vkGetPhysicalDeviceFormatProperties(
+            gpu,
+            format,
+            &properties
+        );
+
+        if (properties.optimalTilingFeatures &
+            VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) {
+            return format;
+        }
+    }
+
+    return VK_FORMAT_UNDEFINED;
+    }
+
         uint32_t findMemoryType(
         uint32_t typeFilter,
         VkMemoryPropertyFlags properties
