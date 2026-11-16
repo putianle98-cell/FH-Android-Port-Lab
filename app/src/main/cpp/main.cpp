@@ -119,6 +119,91 @@ struct VulkanRenderer {
     return VK_FORMAT_UNDEFINED;
     }
 
+    bool createDepthResources() {
+    depthFormat = findDepthFormat();
+
+    if (depthFormat == VK_FORMAT_UNDEFINED) {
+        LOGE("No supported depth format");
+        return false;
+    }
+
+    VkImageCreateInfo imageInfo{
+        VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO
+    };
+
+    imageInfo.imageType = VK_IMAGE_TYPE_2D;
+    imageInfo.extent = {
+        extent.width,
+        extent.height,
+        1
+    };
+    imageInfo.mipLevels = 1;
+    imageInfo.arrayLayers = 1;
+    imageInfo.format = depthFormat;
+    imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
+    imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    imageInfo.usage =
+        VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+    imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+    imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+    if (vkCreateImage(
+        device, &imageInfo, nullptr, &depthImage
+    ) != VK_SUCCESS) {
+        LOGE("Depth image creation failed");
+        return false;
+    }
+
+    VkMemoryRequirements requirements{};
+    vkGetImageMemoryRequirements(
+        device, depthImage, &requirements
+    );
+
+    VkMemoryAllocateInfo allocation{
+        VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO
+    };
+
+    allocation.allocationSize = requirements.size;
+    allocation.memoryTypeIndex = findMemoryType(
+        requirements.memoryTypeBits,
+        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
+    );
+
+    if (vkAllocateMemory(
+        device, &allocation, nullptr, &depthMemory
+    ) != VK_SUCCESS) {
+        LOGE("Depth memory allocation failed");
+        return false;
+    }
+
+    vkBindImageMemory(
+        device, depthImage, depthMemory, 0
+    );
+
+    VkImageViewCreateInfo viewInfo{
+        VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO
+    };
+
+    viewInfo.image = depthImage;
+    viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    viewInfo.format = depthFormat;
+    viewInfo.subresourceRange.aspectMask =
+        VK_IMAGE_ASPECT_DEPTH_BIT;
+    viewInfo.subresourceRange.baseMipLevel = 0;
+    viewInfo.subresourceRange.levelCount = 1;
+    viewInfo.subresourceRange.baseArrayLayer = 0;
+    viewInfo.subresourceRange.layerCount = 1;
+
+    if (vkCreateImageView(
+        device, &viewInfo, nullptr, &depthView
+    ) != VK_SUCCESS) {
+        LOGE("Depth image view creation failed");
+        return false;
+    }
+
+    return true;
+    }
+
         uint32_t findMemoryType(
         uint32_t typeFilter,
         VkMemoryPropertyFlags properties
