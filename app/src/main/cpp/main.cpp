@@ -63,6 +63,13 @@ struct VulkanRenderer {
     std::vector<VkImageView> views;
     std::vector<VkFramebuffer> framebuffers;
 
+    // Depth buffer resources
+    VkImage depthImage = VK_NULL_HANDLE;
+    VkDeviceMemory depthMemory = VK_NULL_HANDLE;
+    VkImageView depthView = VK_NULL_HANDLE;
+
+    VkFormat depthFormat = VK_FORMAT_UNDEFINED;
+
     VkRenderPass renderPass = VK_NULL_HANDLE;
     VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
     VkPipeline graphicsPipeline = VK_NULL_HANDLE;
