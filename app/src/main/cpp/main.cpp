@@ -878,38 +878,57 @@ if (!createDepthResources()) {
          
 LOGI("Swapchain image views created");
 
-        VkAttachmentDescription attachment{};
-        attachment.format = format;
-        attachment.samples = VK_SAMPLE_COUNT_1_BIT;
-        attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-        attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-        attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-        attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-        attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-        attachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+        VkAttachmentDescription attachments[2]{};
 
-        VkAttachmentReference reference{};
-        reference.attachment = 0;
-        reference.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+// Color attachment
+attachments[0].format = format;
+attachments[0].samples = VK_SAMPLE_COUNT_1_BIT;
+attachments[0].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+attachments[0].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+attachments[0].stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+attachments[0].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+attachments[0].initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+attachments[0].finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
 
-        VkSubpassDescription subpass{};
-        subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-        subpass.colorAttachmentCount = 1;
-        subpass.pColorAttachments = &reference;
+// Depth attachment
+attachments[1].format = depthFormat;
+attachments[1].samples = VK_SAMPLE_COUNT_1_BIT;
+attachments[1].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+attachments[1].storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+attachments[1].stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+attachments[1].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+attachments[1].initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+attachments[1].finalLayout =
+    VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
-        VkRenderPassCreateInfo renderInfo{
-            VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO
-        };
-        renderInfo.attachmentCount = 1;
-        renderInfo.pAttachments = &attachment;
-        renderInfo.subpassCount = 1;
-        renderInfo.pSubpasses = &subpass;
+VkAttachmentReference colorReference{};
+colorReference.attachment = 0;
+colorReference.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
-        if (vkCreateRenderPass(
-                device, &renderInfo, nullptr, &renderPass) != VK_SUCCESS) {
-            LOGE("Render pass creation failed");
-            return false;
-        }
+VkAttachmentReference depthReference{};
+depthReference.attachment = 1;
+depthReference.layout =
+    VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+VkSubpassDescription subpass{};
+subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+subpass.colorAttachmentCount = 1;
+subpass.pColorAttachments = &colorReference;
+subpass.pDepthStencilAttachment = &depthReference;
+
+VkRenderPassCreateInfo renderInfo{
+    VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO
+};
+renderInfo.attachmentCount = 2;
+renderInfo.pAttachments = attachments;
+renderInfo.subpassCount = 1;
+renderInfo.pSubpasses = &subpass;
+
+if (vkCreateRenderPass(
+        device, &renderInfo, nullptr, &renderPass) != VK_SUCCESS) {
+    LOGE("Render pass creation failed");
+    return false;
+}
          
         if (!createCubeBuffers()) {
             LOGE("Cube buffer initialization failed");
