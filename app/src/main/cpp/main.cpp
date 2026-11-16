@@ -1061,8 +1061,15 @@ if (vkCreateFramebuffer(
             return false;
         }
 
-        VkClearValue clear{};
-        clear.color = {{0.04f, 0.16f, 0.30f, 1.0f}};
+        VkClearValue clearValues[2]{};
+
+clearValues[0].color = {
+    {0.04f, 0.16f, 0.30f, 1.0f}
+};
+
+clearValues[1].depthStencil = {
+    1.0f, 0
+};
 
         VkRenderPassBeginInfo rpInfo{
             VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO
@@ -1071,8 +1078,8 @@ if (vkCreateFramebuffer(
         rpInfo.renderPass = renderPass;
         rpInfo.framebuffer = framebuffers[index];
         rpInfo.renderArea.extent = extent;
-        rpInfo.clearValueCount = 1;
-        rpInfo.pClearValues = &clear;
+        rpInfo.clearValueCount = 2;
+rpInfo.pClearValues = clearValues;
 
         vkCmdBeginRenderPass(
             commands[index],
