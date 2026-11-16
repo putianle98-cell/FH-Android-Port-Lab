@@ -871,6 +871,11 @@ struct VulkanRenderer {
     }
 }
 
+if (!createDepthResources()) {
+    LOGE("Depth resources creation failed");
+    return false;
+}
+         
 LOGI("Swapchain image views created");
 
         VkAttachmentDescription attachment{};
