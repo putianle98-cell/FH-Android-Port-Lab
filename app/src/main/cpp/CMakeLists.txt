@@ -9,6 +9,7 @@ set(NATIVE_APP_GLUE_DIR
     "${CMAKE_ANDROID_NDK}/sources/android/native_app_glue"
 )
 
+# 原有 NativeActivity Vulkan 渲染库
 add_library(
     fh_port
     SHARED
@@ -25,6 +26,19 @@ target_include_directories(
 target_link_libraries(
     fh_port
     android
+    log
+    vulkan
+)
+
+# 独立 Vulkan 设备检测 JNI 库
+add_library(
+    fh_vulkan_probe
+    SHARED
+    vulkan_probe.cpp
+)
+
+target_link_libraries(
+    fh_vulkan_probe
     log
     vulkan
 )
