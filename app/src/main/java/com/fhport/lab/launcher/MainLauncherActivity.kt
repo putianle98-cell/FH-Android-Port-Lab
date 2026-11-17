@@ -64,9 +64,12 @@ class MainLauncherActivity : ComponentActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    requestedOrientation =
+        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
 
-        setContentView(R.layout.activity_main_launcher)
+    super.onCreate(savedInstanceState)
+
+    setContentView(R.layout.activity_main_launcher)
 
         fileStatus = findViewById(R.id.tv_file_status)
         deviceStatus = findViewById(R.id.tv_device_status)
