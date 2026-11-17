@@ -17,6 +17,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import com.fhport.lab.R
 import kotlin.random.Random
+import android.view.View
 
 class MainLauncherActivity : ComponentActivity() {
 
