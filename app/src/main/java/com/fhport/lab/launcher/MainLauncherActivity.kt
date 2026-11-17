@@ -10,6 +10,7 @@ import android.graphics.drawable.TransitionDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import android.provider.OpenableColumns
 import android.view.View
 import android.view.ViewGroup
@@ -26,6 +27,9 @@ class MainLauncherActivity : ComponentActivity() {
     private lateinit var fileStatus: TextView
     private lateinit var deviceStatus: TextView
     private lateinit var launchButton: MaterialButton
+    private lateinit var checkButton: MaterialButton
+
+    private var detectionRunning = false
 
     private val preferences by lazy {
         getSharedPreferences("fh4_launcher", MODE_PRIVATE)
@@ -42,8 +46,25 @@ class MainLauncherActivity : ComponentActivity() {
         R.drawable.winter_02
     )
 
+    companion object {
+        private var nativeLibraryLoaded = false
+
+        init {
+            try {
+                System.loadLibrary("fh_vulkan_probe")
+                nativeLibraryLoaded = true
+            } catch (_: UnsatisfiedLinkError) {
+                nativeLibraryLoaded = false
+            }
+        }
+    }
+
+    private external fun nativeCollectVulkanInfo(): String
+
     private val openZipLauncher =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        registerForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri: Uri? ->
 
             if (uri == null) return@registerForActivityResult
 
@@ -68,9 +89,10 @@ class MainLauncherActivity : ComponentActivity() {
                     .putString("game_zip_uri", uri.toString())
                     .apply()
 
-                fileStatus.text = "已选择：$fileName\n文件授权已保存"
+                fileStatus.text =
+                    "已选择：$fileName\n文件授权已保存"
 
-            } catch (e: SecurityException) {
+            } catch (_: SecurityException) {
 
                 fileStatus.text =
                     "已选择：$fileName\n注意：文件授权无法长期保存"
@@ -86,7 +108,8 @@ class MainLauncherActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        requestedOrientation =
+            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
 
         setContentView(R.layout.activity_main_launcher)
 
@@ -96,12 +119,10 @@ class MainLauncherActivity : ComponentActivity() {
         fileStatus = findViewById(R.id.tv_file_status)
         deviceStatus = findViewById(R.id.tv_device_status)
         launchButton = findViewById(R.id.btn_launch)
+        checkButton = findViewById(R.id.btn_check_device)
 
         val importButton: MaterialButton =
             findViewById(R.id.btn_import)
-
-        val checkButton: MaterialButton =
-            findViewById(R.id.btn_check_device)
 
         launchButton.isEnabled = false
 
@@ -110,7 +131,7 @@ class MainLauncherActivity : ComponentActivity() {
         }
 
         checkButton.setOnClickListener {
-            deviceStatus.text = collectDeviceInfo()
+            startDeviceDetection()
         }
 
         launchButton.setOnClickListener {
@@ -122,6 +143,37 @@ class MainLauncherActivity : ComponentActivity() {
         }
 
         restoreSelectedFile()
+    }
+
+    private fun startDeviceDetection() {
+
+        if (detectionRunning) return
+
+        detectionRunning = true
+        checkButton.isEnabled = false
+
+        deviceStatus.text =
+            "正在检测设备和 Vulkan GPU...\n请稍候。"
+
+        Thread {
+
+            val result = try {
+                collectDeviceInfo()
+            } catch (e: Exception) {
+                "设备检测发生错误：${e.message ?: "未知错误"}"
+            }
+
+            runOnUiThread {
+
+                if (isFinishing || isDestroyed) return@runOnUiThread
+
+                deviceStatus.text = result
+
+                detectionRunning = false
+                checkButton.isEnabled = true
+            }
+
+        }.start()
     }
 
     private fun collectDeviceInfo(): String {
@@ -136,7 +188,10 @@ class MainLauncherActivity : ComponentActivity() {
             "  • $it"
         }
 
-        val cpuCores = Runtime.getRuntime().availableProcessors()
+        val cpuCores =
+            Runtime.getRuntime().availableProcessors()
+
+        val process64Bit = Process.is64Bit()
 
         val activityManager =
             getSystemService(ACTIVITY_SERVICE) as ActivityManager
@@ -147,43 +202,61 @@ class MainLauncherActivity : ComponentActivity() {
         val totalRam = formatMemory(memoryInfo.totalMem)
         val availableRam = formatMemory(memoryInfo.availMem)
 
-        val packageManager = packageManager
-        val features = packageManager.systemAvailableFeatures
+        val packageFeatures = packageManager.systemAvailableFeatures
 
-        val vulkanVersionFeature = features.firstOrNull {
-            it.name == "android.hardware.vulkan.version"
-        }
+        val vulkanVersionFeature =
+            packageFeatures.firstOrNull {
+                it.name == "android.hardware.vulkan.version"
+            }
 
-        val vulkanLevelFeature = features.firstOrNull {
-            it.name == "android.hardware.vulkan.level"
-        }
+        val vulkanLevelFeature =
+            packageFeatures.firstOrNull {
+                it.name == "android.hardware.vulkan.level"
+            }
 
-        val vulkanStatus = if (vulkanVersionFeature != null) {
+        val androidVulkanInfo =
+            if (vulkanVersionFeature != null) {
 
-            val version = vulkanVersionFeature.version
+                val version = vulkanVersionFeature.version
 
-            val major = version shr 22
-            val minor = (version shr 12) and 0x3FF
-            val patch = version and 0xFFF
+                val major = version shr 22
+                val minor = (version shr 12) and 0x3FF
+                val patch = version and 0xFFF
 
-            "检测到 Vulkan 硬件支持\n" +
-                "Vulkan 版本：$major.$minor.$patch\n" +
-                "硬件级别：${vulkanLevelFeature?.version ?: "未提供"}"
+                "Android Vulkan 声明版本：$major.$minor.$patch\n" +
+                    "Android Vulkan 硬件级别：" +
+                    "${vulkanLevelFeature?.version ?: "未提供"}"
 
-        } else {
-            "未检测到 Vulkan 硬件版本声明\n" +
-                "需要进一步验证设备 Vulkan 能力"
-        }
+            } else {
+                "Android 系统未提供 Vulkan 版本声明"
+            }
+
+        val nativeInfo =
+            if (nativeLibraryLoaded) {
+                try {
+                    nativeCollectVulkanInfo()
+                } catch (e: Exception) {
+                    "JNI Vulkan 检测失败：${e.message}"
+                }
+            } else {
+                "Vulkan 检测库加载失败，请检查 APK 构建结果。"
+            }
 
         return """
+            ════════════════════════
+            FH DEVICE DIAGNOSTICS
+            ════════════════════════
+
             【设备信息】
 
-            设备：$manufacturer $model
+            厂商：$manufacturer
+            型号：$model
 
             【Android 系统】
 
             系统版本：Android $androidVersion
             API 级别：$apiLevel
+            运行进程：${if (process64Bit) "64-bit" else "32-bit"}
 
             【CPU 信息】
 
@@ -196,13 +269,28 @@ class MainLauncherActivity : ComponentActivity() {
             总内存：$totalRam
             当前可用内存：$availableRam
 
-            【Vulkan 基础检测】
+            【Android Vulkan 声明】
 
-            $vulkanStatus
+            $androidVulkanInfo
 
-            ------------------------
-            注意：以上是基础设备信息，
-            不代表 FH4 已经能够运行。
+            【原生 Vulkan GPU 检测】
+
+            $nativeInfo
+
+            ════════════════════════
+            【FH4 兼容性说明】
+
+            以上结果只反映设备和驱动
+            报告的硬件能力。
+
+            尚未验证：
+            1. Vulkan Surface / Swapchain
+            2. Wine / Box64 运行环境
+            3. VKD3D-Proton 兼容情况
+            4. FH4 实际启动与运行性能
+
+            设备检测通过不代表 FH4
+            已经能够运行。
         """.trimIndent()
     }
 
@@ -230,6 +318,7 @@ class MainLauncherActivity : ComponentActivity() {
     }
 
     private fun setRandomBackground() {
+
         val lastIndex = preferences.getInt(
             "last_background_index",
             -1
@@ -245,7 +334,9 @@ class MainLauncherActivity : ComponentActivity() {
         val backgroundDrawable =
             getDrawable(backgroundImages[selectedIndex]) ?: return
 
-        val content = findViewById<ViewGroup>(android.R.id.content)
+        val content =
+            findViewById<ViewGroup>(android.R.id.content)
+
         val rootView = content.getChildAt(0) ?: return
 
         val transition = TransitionDrawable(
@@ -266,6 +357,7 @@ class MainLauncherActivity : ComponentActivity() {
     }
 
     private fun restoreSelectedFile() {
+
         val savedUri = preferences.getString(
             "game_zip_uri",
             null
@@ -278,7 +370,8 @@ class MainLauncherActivity : ComponentActivity() {
             fileStatus.text =
                 "已选择：$fileName\n已恢复文件授权"
 
-        } catch (e: Exception) {
+        } catch (_: Exception) {
+
             fileStatus.text =
                 "原来的文件授权已失效，请重新导入。"
 
@@ -289,6 +382,7 @@ class MainLauncherActivity : ComponentActivity() {
     }
 
     private fun getDisplayName(uri: Uri): String {
+
         var name = "未知文件"
         var cursor: Cursor? = null
 
@@ -302,6 +396,7 @@ class MainLauncherActivity : ComponentActivity() {
             )
 
             if (cursor != null && cursor.moveToFirst()) {
+
                 val index = cursor.getColumnIndex(
                     OpenableColumns.DISPLAY_NAME
                 )
@@ -310,6 +405,7 @@ class MainLauncherActivity : ComponentActivity() {
                     name = cursor.getString(index) ?: name
                 }
             }
+
         } catch (_: Exception) {
             // 使用默认文件名
         } finally {
