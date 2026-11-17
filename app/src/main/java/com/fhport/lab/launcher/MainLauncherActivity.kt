@@ -62,17 +62,20 @@ class MainLauncherActivity : ComponentActivity() {
     )
 
     companion object {
-        private var nativeLibraryLoaded = false
+    private var nativeLibraryLoaded = false
 
-        init {
-            try {
-                System.loadLibrary("fh_vulkan_probe")
-                nativeLibraryLoaded = true
-            } catch (_: UnsatisfiedLinkError) {
-                nativeLibraryLoaded = false
-            }
+    private val GOLD = Color.rgb(229, 201, 130)
+    private val GREEN = Color.rgb(75, 112, 91)
+
+    init {
+        try {
+            System.loadLibrary("fh_vulkan_probe")
+            nativeLibraryLoaded = true
+        } catch (_: UnsatisfiedLinkError) {
+            nativeLibraryLoaded = false
         }
     }
+}
 
     private external fun nativeCollectVulkanInfo(): String
 
