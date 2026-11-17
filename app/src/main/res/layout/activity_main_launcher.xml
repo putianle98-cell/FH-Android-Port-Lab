@@ -12,7 +12,7 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <!-- 左侧控制区域：独立滚动 -->
+        <!-- 左侧控制区域 -->
         <ScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -54,7 +54,6 @@
                     android:textSize="13sp"
                     android:layout_marginTop="7dp"/>
 
-                <!-- 液态玻璃信息卡 -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -143,7 +142,6 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 金色启动按钮 -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_launch"
                     android:layout_width="match_parent"
@@ -172,7 +170,7 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- 右侧风景展示区域 -->
+        <!-- 右侧赛车展示区域 -->
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -189,9 +187,23 @@
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="#334D594D">
+                    android:layout_height="match_parent">
 
+                    <!-- 赛车背景图片 -->
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/fh4_showcase"
+                        android:scaleType="centerCrop"
+                        android:contentDescription="FH4 赛车与英国乡村风景"/>
+
+                    <!-- 图片暗色遮罩，增强文字可读性 -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#44304450"/>
+
+                    <!-- 顶部标题 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -220,23 +232,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="SPRING  ·  SUMMER  ·  AUTUMN  ·  WINTER"
-                            android:textColor="#E4EAE5"
+                            android:textColor="#FFFFFF"
                             android:textSize="10sp"
                             android:letterSpacing="0.04"
                             android:layout_marginTop="7dp"/>
 
                     </LinearLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:text="HORIZON"
-                        android:textColor="#66FFFFFF"
-                        android:textSize="43sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.08"/>
-
+                    <!-- 底部文字 -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
