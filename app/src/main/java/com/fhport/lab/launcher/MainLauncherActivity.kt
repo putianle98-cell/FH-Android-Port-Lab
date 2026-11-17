@@ -9,21 +9,21 @@ import android.graphics.drawable.TransitionDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.material.button.MaterialButton
 import com.fhport.lab.R
 import kotlin.random.Random
-import android.view.View
 
 class MainLauncherActivity : ComponentActivity() {
 
     private lateinit var fileStatus: TextView
     private lateinit var deviceStatus: TextView
-    private lateinit var launchButton: Button
+    private lateinit var launchButton: MaterialButton
 
     private val preferences by lazy {
         getSharedPreferences("fh4_launcher", MODE_PRIVATE)
@@ -82,20 +82,24 @@ class MainLauncherActivity : ComponentActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-
         super.onCreate(savedInstanceState)
+
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
 
         setContentView(R.layout.activity_main_launcher)
 
+        hideSystemBars()
         setRandomBackground()
 
         fileStatus = findViewById(R.id.tv_file_status)
         deviceStatus = findViewById(R.id.tv_device_status)
         launchButton = findViewById(R.id.btn_launch)
 
-        val importButton: Button = findViewById(R.id.btn_import)
-        val checkButton: Button = findViewById(R.id.btn_check_device)
+        val importButton: MaterialButton =
+            findViewById(R.id.btn_import)
+
+        val checkButton: MaterialButton =
+            findViewById(R.id.btn_check_device)
 
         launchButton.isEnabled = false
 
@@ -119,8 +123,29 @@ class MainLauncherActivity : ComponentActivity() {
         restoreSelectedFile()
     }
 
+    @Suppress("DEPRECATION")
+    private fun hideSystemBars() {
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            )
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+
+        if (hasFocus) {
+            hideSystemBars()
+        }
+    }
+
     private fun setRandomBackground() {
-        val lastIndex = preferences.getInt("last_background_index", -1)
+        val lastIndex = preferences.getInt(
+            "last_background_index",
+            -1
+        )
 
         val availableIndices = backgroundImages.indices
             .filter { it != lastIndex }
@@ -142,6 +167,8 @@ class MainLauncherActivity : ComponentActivity() {
             )
         )
 
+        transition.isCrossFadeEnabled = true
+
         rootView.background = transition
         transition.startTransition(900)
 
@@ -151,17 +178,21 @@ class MainLauncherActivity : ComponentActivity() {
     }
 
     private fun restoreSelectedFile() {
-        val savedUri = preferences.getString("game_zip_uri", null)
-            ?: return
+        val savedUri = preferences.getString(
+            "game_zip_uri",
+            null
+        ) ?: return
 
         try {
             val uri = Uri.parse(savedUri)
             val fileName = getDisplayName(uri)
 
-            fileStatus.text = "已选择：$fileName\n已恢复文件授权"
+            fileStatus.text =
+                "已选择：$fileName\n已恢复文件授权"
 
         } catch (e: Exception) {
-            fileStatus.text = "原来的文件授权已失效，请重新导入。"
+            fileStatus.text =
+                "原来的文件授权已失效，请重新导入。"
 
             preferences.edit()
                 .remove("game_zip_uri")
@@ -171,7 +202,6 @@ class MainLauncherActivity : ComponentActivity() {
 
     private fun getDisplayName(uri: Uri): String {
         var name = "未知文件"
-
         var cursor: Cursor? = null
 
         try {
