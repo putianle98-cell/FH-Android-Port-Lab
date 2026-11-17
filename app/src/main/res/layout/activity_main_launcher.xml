@@ -6,164 +6,173 @@
     android:layout_height="match_parent"
     android:background="#101A20">
 
-    <!-- 横屏主页主体 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
-        android:padding="22dp">
+        android:padding="16dp">
 
-        <!-- 左侧控制区域 -->
-        <LinearLayout
+        <!-- 左侧控制区域：独立滚动 -->
+        <ScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1.05"
-            android:orientation="vertical"
-            android:gravity="center_vertical"
-            android:paddingEnd="22dp">
+            android:fillViewport="true"
+            android:clipToPadding="false"
+            android:scrollbars="none">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="FORZA HORIZON 4"
-                android:textColor="#FFFFFF"
-                android:textSize="30sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.04"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="HORIZON PORTABLE LAUNCHER"
-                android:textColor="#D6B56D"
-                android:textSize="12sp"
-                android:letterSpacing="0.12"
-                android:layout_marginTop="7dp"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="英国 · 开放世界 · 四季竞速"
-                android:textColor="#D7E1DC"
-                android:textSize="14sp"
-                android:layout_marginTop="12dp"/>
-
-            <!-- 液态玻璃信息卡片 -->
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:cardBackgroundColor="#AA263B3B"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#66FFFFFF"
-                app:strokeWidth="1dp">
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:paddingEnd="16dp">
 
-                <LinearLayout
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="FORZA HORIZON 4"
+                    android:textColor="#FFFFFF"
+                    android:textSize="25sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.04"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="HORIZON PORTABLE LAUNCHER"
+                    android:textColor="#D6B56D"
+                    android:textSize="11sp"
+                    android:letterSpacing="0.12"
+                    android:layout_marginTop="4dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="英国 · 开放世界 · 四季竞速"
+                    android:textColor="#D7E1DC"
+                    android:textSize="13sp"
+                    android:layout_marginTop="7dp"/>
+
+                <!-- 液态玻璃信息卡 -->
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                    android:layout_marginTop="13dp"
+                    app:cardBackgroundColor="#AA263B3B"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#99FFFFFF"
+                    app:strokeWidth="1dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="GAME FILES"
-                        android:textColor="#E5C982"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.12"/>
-
-                    <TextView
-                        android:id="@+id/tv_file_status"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="尚未导入游戏文件"
-                        android:textColor="#FFFFFF"
-                        android:textSize="14sp"
-                        android:layout_marginTop="10dp"/>
+                        android:orientation="vertical"
+                        android:padding="15dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_import"
-                        android:layout_width="match_parent"
-                        android:layout_height="54dp"
-                        android:text="导入 FH4 ZIP 文件"
-                        android:textColor="#FFFFFF"
-                        android:textSize="14sp"
-                        android:backgroundTint="#557A9290"
-                        app:cornerRadius="15dp"
-                        app:strokeColor="#99FFFFFF"
-                        app:strokeWidth="1dp"
-                        android:layout_marginTop="15dp"/>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="GAME FILES"
+                            android:textColor="#E5C982"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.12"/>
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="#44FFFFFF"
-                        android:layout_marginTop="19dp"
-                        android:layout_marginBottom="17dp"/>
+                        <TextView
+                            android:id="@+id/tv_file_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="尚未导入游戏文件"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:layout_marginTop="7dp"/>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="DEVICE STATUS"
-                        android:textColor="#E5C982"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.12"/>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_import"
+                            android:layout_width="match_parent"
+                            android:layout_height="46dp"
+                            android:text="导入 FH4 ZIP 文件"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:backgroundTint="#557A9290"
+                            app:cornerRadius="14dp"
+                            app:strokeColor="#99FFFFFF"
+                            app:strokeWidth="1dp"
+                            android:layout_marginTop="10dp"/>
 
-                    <TextView
-                        android:id="@+id/tv_device_status"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="尚未检测【模拟】"
-                        android:textColor="#FFFFFF"
-                        android:textSize="14sp"
-                        android:layout_marginTop="9dp"/>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="#55FFFFFF"
+                            android:layout_marginTop="13dp"
+                            android:layout_marginBottom="12dp"/>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_check_device"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:text="检测设备"
-                        android:textColor="#FFFFFF"
-                        android:backgroundTint="#447A9290"
-                        app:cornerRadius="14dp"
-                        app:strokeColor="#66FFFFFF"
-                        app:strokeWidth="1dp"
-                        android:layout_marginTop="12dp"/>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="DEVICE STATUS"
+                            android:textColor="#E5C982"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.12"/>
 
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        <TextView
+                            android:id="@+id/tv_device_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="尚未检测设备"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp"
+                            android:layout_marginTop="7dp"/>
 
-            <!-- 金色启动按钮 -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_launch"
-                android:layout_width="match_parent"
-                android:layout_height="62dp"
-                android:text="启动 FORZA HORIZON 4"
-                android:textColor="#18221D"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:enabled="false"
-                android:backgroundTint="#D6B56D"
-                app:cornerRadius="18dp"
-                app:strokeColor="#FFF0C0"
-                app:strokeWidth="2dp"
-                android:layout_marginTop="19dp"/>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_check_device"
+                            android:layout_width="match_parent"
+                            android:layout_height="43dp"
+                            android:text="检测设备"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp"
+                            android:backgroundTint="#447A9290"
+                            app:cornerRadius="13dp"
+                            app:strokeColor="#77FFFFFF"
+                            app:strokeWidth="1dp"
+                            android:layout_marginTop="9dp"/>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="FH4 PORTABLE PROJECT"
-                android:textColor="#9EADA5"
-                android:textSize="10sp"
-                android:letterSpacing="0.14"
-                android:layout_marginTop="15dp"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-        </LinearLayout>
+                <!-- 金色启动按钮 -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_launch"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:text="启动 FORZA HORIZON 4"
+                    android:textColor="#18221D"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:enabled="false"
+                    android:backgroundTint="#D6B56D"
+                    app:cornerRadius="16dp"
+                    app:strokeColor="#FFF0C0"
+                    app:strokeWidth="2dp"
+                    android:layout_marginTop="12dp"/>
 
-        <!-- 右侧赛车展示区域 -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="FH4 PORTABLE PROJECT"
+                    android:textColor="#B4C0B8"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.14"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="8dp"/>
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- 右侧风景展示区域 -->
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -173,9 +182,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 app:cardBackgroundColor="#553E5A51"
-                app:cardCornerRadius="28dp"
+                app:cardCornerRadius="26dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#77FFFFFF"
+                app:strokeColor="#99FFFFFF"
                 app:strokeWidth="1dp">
 
                 <FrameLayout
@@ -187,7 +196,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="24dp">
+                        android:padding="22dp">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -203,29 +212,28 @@
                             android:layout_height="wrap_content"
                             android:text="FOUR SEASONS"
                             android:textColor="#FFFFFF"
-                            android:textSize="27sp"
+                            android:textSize="26sp"
                             android:textStyle="bold"
-                            android:layout_marginTop="8dp"/>
+                            android:layout_marginTop="7dp"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="SPRING  ·  SUMMER  ·  AUTUMN  ·  WINTER"
-                            android:textColor="#DCE8DF"
+                            android:textColor="#E4EAE5"
                             android:textSize="10sp"
-                            android:letterSpacing="0.06"
+                            android:letterSpacing="0.04"
                             android:layout_marginTop="7dp"/>
 
                     </LinearLayout>
 
-                    <!-- 赛车图片预留区域 -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:text="HORIZON"
-                        android:textColor="#55FFFFFF"
-                        android:textSize="46sp"
+                        android:textColor="#66FFFFFF"
+                        android:textSize="43sp"
                         android:textStyle="bold"
                         android:letterSpacing="0.08"/>
 
@@ -233,7 +241,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="bottom|start"
-                        android:padding="24dp"
+                        android:padding="22dp"
                         android:text="BRITISH COUNTRYSIDE"
                         android:textColor="#FFFFFF"
                         android:textSize="12sp"
