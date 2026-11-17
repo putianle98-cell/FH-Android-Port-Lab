@@ -1,22 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-<application
-    android:label="FH Android Port Lab"
-    android:icon="@drawable/app_icon"
-    android:theme="@android:style/Theme.Material.Light.NoActionBar"
-    android:hasCode="false">
+    <application
+        android:label="FH Android Port Lab"
+        android:icon="@drawable/app_icon"
+        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar"
+        android:hasCode="true">
 
+        <!-- Kotlin 主页：唯一桌面启动入口 -->
         <activity
-            android:name="android.app.NativeActivity"
+            android:name=".launcher.MainLauncherActivity"
             android:label="FH Android Port Lab"
-            android:configChanges="orientation|keyboardHidden|screenSize"
-            android:screenOrientation="landscape"
+            android:screenOrientation="portrait"
             android:exported="true">
-
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="fh_port" />
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -24,6 +20,21 @@
             </intent-filter>
 
         </activity>
+
+        <!-- 原有 Vulkan 原生入口：保留，不再作为桌面启动入口 -->
+        <activity
+            android:name="android.app.NativeActivity"
+            android:label="FH Android Port Lab"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:screenOrientation="landscape"
+            android:exported="false">
+
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="fh_port" />
+
+        </activity>
+
     </application>
 
 </manifest>
