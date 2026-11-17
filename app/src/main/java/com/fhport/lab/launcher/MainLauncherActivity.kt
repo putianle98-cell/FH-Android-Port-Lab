@@ -1,16 +1,22 @@
 package com.fhport.lab.launcher
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.database.Cursor
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.TransitionDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import com.fhport.lab.R
+import kotlin.random.Random
 
 class MainLauncherActivity : ComponentActivity() {
 
@@ -21,6 +27,17 @@ class MainLauncherActivity : ComponentActivity() {
     private val preferences by lazy {
         getSharedPreferences("fh4_launcher", MODE_PRIVATE)
     }
+
+    private val backgroundImages = intArrayOf(
+        R.drawable.spring_01,
+        R.drawable.spring_02,
+        R.drawable.summer_01,
+        R.drawable.summer_02,
+        R.drawable.autumn_01,
+        R.drawable.autumn_02,
+        R.drawable.winter_01,
+        R.drawable.winter_02
+    )
 
     private val openZipLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -64,12 +81,13 @@ class MainLauncherActivity : ComponentActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-    requestedOrientation =
-        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
 
-    super.onCreate(savedInstanceState)
+        super.onCreate(savedInstanceState)
 
-    setContentView(R.layout.activity_main_launcher)
+        setContentView(R.layout.activity_main_launcher)
+
+        setRandomBackground()
 
         fileStatus = findViewById(R.id.tv_file_status)
         deviceStatus = findViewById(R.id.tv_device_status)
@@ -98,6 +116,37 @@ class MainLauncherActivity : ComponentActivity() {
         }
 
         restoreSelectedFile()
+    }
+
+    private fun setRandomBackground() {
+        val lastIndex = preferences.getInt("last_background_index", -1)
+
+        val availableIndices = backgroundImages.indices
+            .filter { it != lastIndex }
+
+        val selectedIndex = availableIndices[
+            Random.nextInt(availableIndices.size)
+        ]
+
+        val backgroundDrawable =
+            getDrawable(backgroundImages[selectedIndex]) ?: return
+
+        val content = findViewById<ViewGroup>(android.R.id.content)
+        val rootView = content.getChildAt(0) ?: return
+
+        val transition = TransitionDrawable(
+            arrayOf(
+                ColorDrawable(Color.rgb(16, 26, 32)),
+                backgroundDrawable
+            )
+        )
+
+        rootView.background = transition
+        transition.startTransition(900)
+
+        preferences.edit()
+            .putInt("last_background_index", selectedIndex)
+            .apply()
     }
 
     private fun restoreSelectedFile() {
