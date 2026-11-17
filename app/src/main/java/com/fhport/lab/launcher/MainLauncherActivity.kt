@@ -982,9 +982,3 @@ class MainLauncherActivity : ComponentActivity() {
 
         return name
     }
-
-    companion object Colors {
-        private val GOLD = Color.rgb(229, 201, 130)
-        private val GREEN = Color.rgb(75, 112, 91)
-    }
-}
