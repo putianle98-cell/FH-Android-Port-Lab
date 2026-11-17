@@ -467,7 +467,7 @@ class MainLauncherActivity : ComponentActivity() {
 
         checkButton?.isEnabled = !detectionRunning
         card.addView(space(12))
-        card.addView(checkButton)
+        card.addView(checkButton!!)
 
         column.addView(
             card,
