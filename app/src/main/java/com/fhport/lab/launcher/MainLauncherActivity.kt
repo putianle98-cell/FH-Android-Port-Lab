@@ -1,5 +1,6 @@
 package com.fhport.lab.launcher
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.database.Cursor
@@ -7,6 +8,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.TransitionDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.view.View
@@ -108,8 +110,7 @@ class MainLauncherActivity : ComponentActivity() {
         }
 
         checkButton.setOnClickListener {
-            deviceStatus.text =
-                "基础设备检测尚未实现，暂不能判断 FH4 兼容性。"
+            deviceStatus.text = collectDeviceInfo()
         }
 
         launchButton.setOnClickListener {
@@ -121,6 +122,93 @@ class MainLauncherActivity : ComponentActivity() {
         }
 
         restoreSelectedFile()
+    }
+
+    private fun collectDeviceInfo(): String {
+
+        val manufacturer = Build.MANUFACTURER
+        val model = Build.MODEL
+
+        val androidVersion = Build.VERSION.RELEASE
+        val apiLevel = Build.VERSION.SDK_INT
+
+        val cpuAbis = Build.SUPPORTED_ABIS.joinToString("\n") {
+            "  • $it"
+        }
+
+        val cpuCores = Runtime.getRuntime().availableProcessors()
+
+        val activityManager =
+            getSystemService(ACTIVITY_SERVICE) as ActivityManager
+
+        val memoryInfo = ActivityManager.MemoryInfo()
+        activityManager.getMemoryInfo(memoryInfo)
+
+        val totalRam = formatMemory(memoryInfo.totalMem)
+        val availableRam = formatMemory(memoryInfo.availMem)
+
+        val packageManager = packageManager
+        val features = packageManager.systemAvailableFeatures
+
+        val vulkanVersionFeature = features.firstOrNull {
+            it.name == "android.hardware.vulkan.version"
+        }
+
+        val vulkanLevelFeature = features.firstOrNull {
+            it.name == "android.hardware.vulkan.level"
+        }
+
+        val vulkanStatus = if (vulkanVersionFeature != null) {
+
+            val version = vulkanVersionFeature.version
+
+            val major = version shr 22
+            val minor = (version shr 12) and 0x3FF
+            val patch = version and 0xFFF
+
+            "检测到 Vulkan 硬件支持\n" +
+                "Vulkan 版本：$major.$minor.$patch\n" +
+                "硬件级别：${vulkanLevelFeature?.version ?: "未提供"}"
+
+        } else {
+            "未检测到 Vulkan 硬件版本声明\n" +
+                "需要进一步验证设备 Vulkan 能力"
+        }
+
+        return """
+            【设备信息】
+
+            设备：$manufacturer $model
+
+            【Android 系统】
+
+            系统版本：Android $androidVersion
+            API 级别：$apiLevel
+
+            【CPU 信息】
+
+            处理器核心数：$cpuCores
+            支持的 CPU 架构：
+            $cpuAbis
+
+            【内存信息】
+
+            总内存：$totalRam
+            当前可用内存：$availableRam
+
+            【Vulkan 基础检测】
+
+            $vulkanStatus
+
+            ------------------------
+            注意：以上是基础设备信息，
+            不代表 FH4 已经能够运行。
+        """.trimIndent()
+    }
+
+    private fun formatMemory(bytes: Long): String {
+        val gb = bytes / (1024.0 * 1024.0 * 1024.0)
+        return "%.2f GB".format(gb)
     }
 
     @Suppress("DEPRECATION")
