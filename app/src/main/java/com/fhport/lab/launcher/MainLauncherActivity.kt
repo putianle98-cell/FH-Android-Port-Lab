@@ -982,3 +982,4 @@ class MainLauncherActivity : ComponentActivity() {
 
         return name
     }
+ }
