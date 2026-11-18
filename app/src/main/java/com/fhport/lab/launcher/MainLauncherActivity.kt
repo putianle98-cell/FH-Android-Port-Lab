@@ -1272,7 +1272,7 @@ class MainLauncherActivity : ComponentActivity() {
 
         return LinearLayout(this).apply {
 
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
 
             val labelView = text(
