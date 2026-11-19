@@ -1,3 +1,4 @@
+
 package com.fhport.lab.launcher
 
 import android.app.ActivityManager
@@ -155,7 +156,7 @@ class MainLauncherActivity : ComponentActivity() {
         pageContainer = findViewById(R.id.page_container)
 
         addLog("FH-Android-Port-Lab 启动器已启动")
-        addLog("当前运行模式：启动器 UI")
+        addLog("产品方向：现代化 FH4 专属 Android 启动器")
         addLog("FH4 兼容运行环境尚未集成")
 
         createNavigation()
@@ -173,8 +174,8 @@ class MainLauncherActivity : ComponentActivity() {
         navButtons.clear()
 
         val items = listOf(
-            "主页\nHOME",
-            "游戏\nFILES",
+            "首页\nHOME",
+            "游戏\nGAMES",
             "设备\nDEVICE",
             "日志\nLOGS"
         )
@@ -266,39 +267,72 @@ class MainLauncherActivity : ComponentActivity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(10), dp(9), dp(10), dp(9))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
         }
 
-        // 左侧主页展示区
+        // 左侧：FH4 主视觉区域
+
         val left = createPageColumn().apply {
-            setPadding(dp(8), dp(5), dp(8), dp(8))
+            setPadding(dp(8), dp(5), dp(8), dp(5))
         }
 
         left.addView(
-            heading(
-                "FORZA HORIZON 4",
-                "HORIZON PORTABLE LAUNCHER"
-            )
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+
+                addView(
+                    text(
+                        "FORZA HORIZON 4",
+                        25f,
+                        WHITE,
+                        true
+                    )
+                )
+
+                addView(
+                    text(
+                        "MODERN ANDROID GAME LAUNCHER",
+                        10f,
+                        GOLD,
+                        true
+                    )
+                )
+            }
         )
 
-        val hero = createCard().apply {
+        val hero = LinearLayout(this).apply {
+
+            orientation = LinearLayout.VERTICAL
+
+            gravity = Gravity.CENTER_VERTICAL
+
+            setPadding(
+                dp(23),
+                dp(20),
+                dp(23),
+                dp(20)
+            )
 
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(
-                    Color.rgb(48, 78, 61),
-                    Color.rgb(35, 55, 49),
-                    Color.rgb(24, 40, 37)
+                    Color.rgb(42, 81, 62),
+                    Color.rgb(34, 66, 53),
+                    Color.rgb(20, 40, 36)
                 )
             ).apply {
-                cornerRadius = dp(20).toFloat()
+
+                cornerRadius = dp(22).toFloat()
+
                 setStroke(
                     dp(1),
-                    Color.argb(120, 229, 201, 130)
+                    Color.argb(150, 229, 201, 130)
                 )
             }
 
             elevation = dp(5).toFloat()
+
+            minimumHeight = dp(285)
         }
 
         hero.addView(
@@ -310,19 +344,12 @@ class MainLauncherActivity : ComponentActivity() {
             )
         )
 
-        hero.addView(
-            text(
-                "FOUR SEASONS",
-                30f,
-                WHITE,
-                true
-            )
-        )
+        hero.addView(space(10))
 
         hero.addView(
             text(
-                "SPRING  ·  SUMMER",
-                12f,
+                "WELCOME TO",
+                15f,
                 MUTED,
                 true
             )
@@ -330,19 +357,8 @@ class MainLauncherActivity : ComponentActivity() {
 
         hero.addView(
             text(
-                "AUTUMN  ·  WINTER",
-                12f,
-                MUTED,
-                true
-            )
-        )
-
-        hero.addView(space(12))
-
-        hero.addView(
-            text(
-                "BRITISH COUNTRYSIDE",
-                13f,
+                "HORIZON",
+                43f,
                 WHITE,
                 true
             )
@@ -351,209 +367,267 @@ class MainLauncherActivity : ComponentActivity() {
         hero.addView(
             text(
                 "英国开放世界 · 四季竞速",
-                12f,
-                MUTED
-            )
-        )
-
-        left.addView(
-            hero,
-            matchWrap().apply {
-                topMargin = dp(12)
-            }
-        )
-
-        val description = createCard()
-
-        description.addView(
-            text(
-                "WELCOME TO HORIZON",
-                13f,
-                GOLD,
-                true
-            )
-        )
-
-        description.addView(
-            text(
-                "FH-Android-Port-Lab 正在开发中。\n" +
-                    "我们的目标是在 Android 设备上探索 FH4 的兼容运行方案。",
-                13f,
-                WHITE
-            )
-        )
-
-        left.addView(
-            description,
-            matchWrap().apply {
-                topMargin = dp(10)
-            }
-        )
-
-        // 右侧状态和操作区
-        val right = createPageColumn().apply {
-            setPadding(dp(8), dp(5), dp(8), dp(8))
-        }
-
-        val projectCard = createCard()
-
-        projectCard.addView(
-            text(
-                "PROJECT STATUS",
-                13f,
-                GOLD,
-                true
-            )
-        )
-
-        projectCard.addView(space(5))
-
-        projectCard.addView(
-            text(
-                "启动器界面",
                 15f,
                 WHITE,
                 true
             )
         )
 
-        projectCard.addView(
+        hero.addView(space(8))
+
+        hero.addView(
             text(
-                "已完成基础页面框架",
-                12f,
-                MUTED
-            )
-        )
-
-        projectCard.addView(space(8))
-
-        projectCard.addView(
-            statusLine("四页面导航", "已完成", GREEN)
-        )
-
-        projectCard.addView(
-            statusLine("ZIP 文件选择", "已完成", GREEN)
-        )
-
-        projectCard.addView(
-            statusLine("Vulkan 设备探针", "已接入", GREEN)
-        )
-
-        projectCard.addView(
-            statusLine("FH4 兼容运行环境", "待开发", GOLD)
-        )
-
-        right.addView(
-            projectCard,
-            matchWrap()
-        )
-
-        val fileCard = createCard()
-
-        fileCard.addView(
-            text(
-                "GAME FILE",
-                13f,
+                "SPRING  ·  SUMMER  ·  AUTUMN  ·  WINTER",
+                10f,
                 GOLD,
                 true
             )
         )
 
-        fileCard.addView(
+        hero.addView(space(17))
+
+        hero.addView(
             text(
-                selectedFileStatus,
-                12f,
-                WHITE
+                "探索 FH4 在 Android 上的运行可能性。",
+                13f,
+                MUTED
             )
         )
 
-        fileCard.addView(space(8))
+        hero.addView(space(15))
 
-        fileCard.addView(
-            actionButton("管理游戏文件", GREEN) {
+        val heroActions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        heroActions.addView(
+            actionButton(
+                "导入游戏文件",
+                GOLD
+            ) {
+                showPage(1)
+            }.apply {
+                setTextColor(Color.rgb(24, 34, 29))
+            },
+            LinearLayout.LayoutParams(
+                0,
+                dp(46),
+                1f
+            )
+        )
+
+        heroActions.addView(
+            View(this),
+            LinearLayout.LayoutParams(
+                dp(10),
+                1
+            )
+        )
+
+        heroActions.addView(
+            actionButton(
+                "启动游戏",
+                GREEN
+            ) {
+                Toast.makeText(
+                    this,
+                    "当前版本尚未集成 FH4 兼容运行环境。",
+                    Toast.LENGTH_LONG
+                ).show()
+            },
+            LinearLayout.LayoutParams(
+                0,
+                dp(46),
+                1f
+            )
+        )
+
+        hero.addView(heroActions)
+
+        left.addView(
+            hero,
+            matchWrap().apply {
+                topMargin = dp(13)
+            }
+        )
+
+        left.addView(
+            text(
+                "FH-ANDROID-PORT-LAB",
+                10f,
+                MUTED,
+                true
+            ).apply {
+                gravity = Gravity.END
+            }
+        )
+
+        // 右侧：游戏状态与管理入口
+
+        val right = createPageColumn().apply {
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+        }
+
+        val gameCard = createCard()
+
+        gameCard.addView(
+            text(
+                "MY GAME",
+                12f,
+                GOLD,
+                true
+            )
+        )
+
+        gameCard.addView(space(5))
+
+        gameCard.addView(
+            text(
+                "极限竞速：地平线 4",
+                17f,
+                WHITE,
+                true
+            )
+        )
+
+        gameCard.addView(
+            text(
+                "FORZA HORIZON 4",
+                10f,
+                MUTED,
+                true
+            )
+        )
+
+        gameCard.addView(space(10))
+
+        gameCard.addView(
+            statusLine(
+                "游戏文件",
+                if (preferences.getString("game_zip_uri", null) != null) {
+                    "已选择"
+                } else {
+                    "未导入"
+                },
+                if (preferences.getString("game_zip_uri", null) != null) {
+                    GREEN
+                } else {
+                    GOLD
+                }
+            )
+        )
+
+        gameCard.addView(space(5))
+
+        gameCard.addView(
+            actionButton(
+                "管理游戏文件",
+                GREEN
+            ) {
                 showPage(1)
             }
         )
 
         right.addView(
-            fileCard,
-            matchWrap().apply {
-                topMargin = dp(9)
-            }
+            gameCard,
+            matchWrap()
         )
 
-        val deviceCard = createCard()
+        val environmentCard = createCard()
 
-        deviceCard.addView(
+        environmentCard.addView(
             text(
-                "DEVICE ENVIRONMENT",
-                13f,
+                "RUNTIME ENVIRONMENT",
+                12f,
                 GOLD,
                 true
             )
         )
 
-        deviceCard.addView(
-            text(
-                "查看 Android、CPU、内存和 Vulkan GPU 检测报告。",
-                12f,
-                WHITE
+        environmentCard.addView(space(7))
+
+        environmentCard.addView(
+            statusLine(
+                "Android 启动器",
+                "已运行",
+                GREEN
             )
         )
 
-        deviceCard.addView(space(7))
+        environmentCard.addView(
+            statusLine(
+                "Vulkan GPU 探针",
+                if (nativeLibraryLoaded) "已接入" else "不可用",
+                if (nativeLibraryLoaded) GREEN else GOLD
+            )
+        )
 
-        deviceCard.addView(
-            actionButton("查看设备环境", GREEN) {
+        environmentCard.addView(
+            statusLine(
+                "Windows 兼容环境",
+                "待集成",
+                GOLD
+            )
+        )
+
+        environmentCard.addView(
+            statusLine(
+                "FH4 实际运行",
+                "待验证",
+                GOLD
+            )
+        )
+
+        environmentCard.addView(space(8))
+
+        environmentCard.addView(
+            actionButton(
+                "查看设备环境",
+                GREEN
+            ) {
                 showPage(2)
             }
         )
 
         right.addView(
-            deviceCard,
+            environmentCard,
             matchWrap().apply {
-                topMargin = dp(9)
+                topMargin = dp(10)
             }
         )
 
-        val launchCard = createCard()
+        val projectCard = createCard()
 
-        launchCard.addView(
+        projectCard.addView(
             text(
-                "GAME LAUNCHER",
-                13f,
+                "ABOUT THIS PROJECT",
+                12f,
                 GOLD,
                 true
             )
         )
 
-        launchCard.addView(
+        projectCard.addView(
             text(
-                "当前尚未集成 Windows 游戏兼容运行环境。",
+                "一个面向 Android 的 FH4 专属启动器项目。",
                 12f,
                 WHITE
             )
         )
 
-        launchCard.addView(space(7))
-
-        launchCard.addView(
-            actionButton(
-                "FH4 运行环境尚未就绪",
-                Color.rgb(105, 91, 62)
-            ) {
-                Toast.makeText(
-                    this,
-                    "Wine、Box64 和 VKD3D-Proton 尚未集成。",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
+        projectCard.addView(
+            text(
+                "游戏兼容运行环境仍在开发中。",
+                11f,
+                MUTED
+            )
         )
 
         right.addView(
-            launchCard,
+            projectCard,
             matchWrap().apply {
-                topMargin = dp(9)
+                topMargin = dp(10)
             }
         )
 
@@ -562,7 +636,7 @@ class MainLauncherActivity : ComponentActivity() {
             LinearLayout.LayoutParams(
                 0,
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                1.12f
+                1.65f
             )
         )
 
@@ -598,7 +672,12 @@ class MainLauncherActivity : ComponentActivity() {
         val card = createCard()
 
         card.addView(
-            text("游戏文件", 19f, WHITE, true)
+            text(
+                "游戏文件",
+                19f,
+                WHITE,
+                true
+            )
         )
 
         card.addView(space(8))
@@ -650,7 +729,12 @@ class MainLauncherActivity : ComponentActivity() {
         val info = createCard()
 
         info.addView(
-            text("文件管理说明", 15f, GOLD, true)
+            text(
+                "文件管理说明",
+                15f,
+                GOLD,
+                true
+            )
         )
 
         info.addView(
@@ -672,7 +756,12 @@ class MainLauncherActivity : ComponentActivity() {
         val security = createCard()
 
         security.addView(
-            text("文件访问状态", 15f, GOLD, true)
+            text(
+                "文件访问状态",
+                15f,
+                GOLD,
+                true
+            )
         )
 
         security.addView(
@@ -809,7 +898,8 @@ class MainLauncherActivity : ComponentActivity() {
         card.addView(space(8))
 
         logStatusView = text(
-            if (logs.isEmpty()) "暂无运行记录" else logs.joinToString("\n\n"),
+            if (logs.isEmpty()) "暂无运行记录"
+            else logs.joinToString("\n\n"),
             12f,
             WHITE
         )
@@ -821,7 +911,10 @@ class MainLauncherActivity : ComponentActivity() {
         card.addView(space(12))
 
         card.addView(
-            actionButton("复制日志", GREEN) {
+            actionButton(
+                "复制日志",
+                GREEN
+            ) {
 
                 val clipboard =
                     getSystemService(CLIPBOARD_SERVICE)
@@ -1108,9 +1201,13 @@ class MainLauncherActivity : ComponentActivity() {
     }
 
     private fun refreshLogs() {
+
         logStatusView?.text =
-            if (logs.isEmpty()) "暂无运行记录"
-            else logs.joinToString("\n\n")
+            if (logs.isEmpty()) {
+                "暂无运行记录"
+            } else {
+                logs.joinToString("\n\n")
+            }
     }
 
     // =========================================================
@@ -1166,39 +1263,8 @@ class MainLauncherActivity : ComponentActivity() {
                     10f,
                     GOLD,
                     true
-                )
+                         )
             )
-        }
-    }
-
-    private fun createCard(): LinearLayout {
-
-        val shape = GradientDrawable().apply {
-
-            setColor(Color.argb(224, 35, 55, 49))
-
-            cornerRadius = dp(19).toFloat()
-
-            setStroke(
-                dp(1),
-                Color.argb(110, 255, 255, 255)
-            )
-        }
-
-        return LinearLayout(this).apply {
-
-            orientation = LinearLayout.VERTICAL
-
-            setPadding(
-                dp(15),
-                dp(13),
-                dp(15),
-                dp(13)
-            )
-
-            background = shape
-
-            elevation = dp(2).toFloat()
         }
     }
 
@@ -1210,57 +1276,67 @@ class MainLauncherActivity : ComponentActivity() {
     ): TextView {
 
         return TextView(this).apply {
-
             text = value
             textSize = size
             setTextColor(color)
-
             gravity = Gravity.CENTER_VERTICAL
 
             if (bold) {
-                setTypeface(typeface, Typeface.BOLD)
+                typeface = Typeface.DEFAULT_BOLD
             }
 
-            setPadding(
-                0,
-                dp(3),
-                0,
-                dp(3)
-            )
+            setLineSpacing(dp(2).toFloat(), 1f)
         }
     }
 
     private fun actionButton(
-        label: String,
+        title: String,
         color: Int,
-        action: (() -> Unit)? = null
+        action: () -> Unit
     ): MaterialButton {
 
         return MaterialButton(this).apply {
-
-            text = label
-            textSize = 13f
-
+            text = title
+            textSize = 12f
             isAllCaps = false
-
-            cornerRadius = dp(13)
-
+            cornerRadius = dp(12)
             insetTop = 0
             insetBottom = 0
-
-            minHeight = dp(45)
-            minimumHeight = dp(45)
-
-            setTextColor(WHITE)
+            minHeight = dp(44)
+            minimumHeight = dp(44)
 
             backgroundTintList =
                 ColorStateList.valueOf(color)
 
-            if (action != null) {
-                setOnClickListener {
-                    action()
-                }
+            setTextColor(WHITE)
+
+            setOnClickListener {
+                action()
             }
+        }
+    }
+
+    private fun createCard(): LinearLayout {
+
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(
+                dp(17),
+                dp(14),
+                dp(17),
+                dp(14)
+            )
+
+            background = GradientDrawable().apply {
+                setColor(Color.argb(225, 22, 36, 34))
+                cornerRadius = dp(17).toFloat()
+                setStroke(
+                    dp(1),
+                    Color.argb(65, 229, 201, 130)
+                )
+            }
+
+            elevation = dp(3).toFloat()
         }
     }
 
@@ -1271,14 +1347,13 @@ class MainLauncherActivity : ComponentActivity() {
     ): LinearLayout {
 
         return LinearLayout(this).apply {
-
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
 
             val labelView = text(
                 label,
                 12f,
-                WHITE
+                MUTED
             )
 
             addView(
@@ -1290,21 +1365,19 @@ class MainLauncherActivity : ComponentActivity() {
                 )
             )
 
-            val statusView = text(
-                status,
-                11f,
-                statusColor,
-                true
+            addView(
+                text(
+                    status,
+                    12f,
+                    statusColor,
+                    true
+                )
             )
-
-            addView(statusView)
         }
     }
 
     private fun space(height: Int): View {
-
         return View(this).apply {
-
             layoutParams = LinearLayout.LayoutParams(
                 1,
                 dp(height)
@@ -1313,84 +1386,81 @@ class MainLauncherActivity : ComponentActivity() {
     }
 
     private fun matchWrap(): LinearLayout.LayoutParams {
-
         return LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
     }
 
-    private fun formatMemory(bytes: Long): String {
-
-        val gb = bytes / (1024.0 * 1024.0 * 1024.0)
-
-        return "%.2f GB".format(gb)
-    }
-
     private fun dp(value: Int): Int {
-
-        return (
-            value * resources.displayMetrics.density
-        ).toInt()
+        return (value * resources.displayMetrics.density).toInt()
     }
 
-    @Suppress("DEPRECATION")
+    // =========================================================
+    // System UI
+    // =========================================================
+
     private fun hideSystemBars() {
 
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            )
-    }
+        window.statusBarColor = DARK
+        window.navigationBarColor = DARK
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
 
-        super.onWindowFocusChanged(hasFocus)
+            window.insetsController?.let { controller ->
+                controller.hide(
+                    android.view.WindowInsets.Type.statusBars() or
+                        android.view.WindowInsets.Type.navigationBars()
+                )
 
-        if (hasFocus) {
-            hideSystemBars()
+                controller.systemBarsBehavior =
+                    android.view.WindowInsetsController
+                        .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility =
+                (
+                    View.SYSTEM_UI_FLAG_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    )
         }
     }
 
+    // =========================================================
+    // Background
+    // =========================================================
+
     private fun setRandomBackground() {
 
-        val lastIndex = preferences.getInt(
-            "last_background_index",
-            -1
-        )
+        val root = findViewById<ViewGroup>(R.id.launcher_root)
+            ?: return
 
-        val availableIndices = backgroundImages.indices
-            .filter { it != lastIndex }
+        val first = ColorDrawable(DARK)
 
-        val selectedIndex = availableIndices[
-            Random.nextInt(availableIndices.size)
+        val selected = backgroundImages[
+            Random.nextInt(backgroundImages.size)
         ]
 
-        val backgroundDrawable =
-            getDrawable(backgroundImages[selectedIndex]) ?: return
+        val second = android.graphics.drawable.Drawable.createFromStream(
+            resources.openRawResource(selected),
+            null
+        ) ?: ColorDrawable(DARK)
 
-        val content =
-            findViewById<ViewGroup>(android.R.id.content)
+        root.background = TransitionDrawable(
+            arrayOf(first, second)
+        ).apply {
+            isCrossFadeEnabled = true
+            startTransition(650)
+        }
 
-        val rootView = content.getChildAt(0) ?: return
-
-        val transition = TransitionDrawable(
-            arrayOf(
-                ColorDrawable(DARK),
-                backgroundDrawable
-            )
+        root.foreground = ColorDrawable(
+            Color.argb(105, 8, 16, 18)
         )
-
-        transition.isCrossFadeEnabled = true
-
-        rootView.background = transition
-
-        transition.startTransition(900)
-
-        preferences.edit()
-            .putInt("last_background_index", selectedIndex)
-            .apply()
     }
 }
