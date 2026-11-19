@@ -84,61 +84,84 @@ class MainLauncherActivity : ComponentActivity() {
 
     private external fun nativeCollectVulkanInfo(): String
 
-    private val openZipLauncher =
-        registerForActivityResult(
-            ActivityResultContracts.OpenDocument()
-        ) { uri: Uri? ->
+    
+private val openZipLauncher =
+    registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
 
-            if (uri == null) return@registerForActivityResult
+        if (uri == null) return@registerForActivityResult
 
-            val fileName = getDisplayName(uri)
+        val fileName = getDisplayName(uri)
 
-            if (!fileName.endsWith(".zip", ignoreCase = true)) {
-                Toast.makeText(
-                    this,
-                    "请选择 ZIP 格式的游戏文件",
-                    Toast.LENGTH_LONG
-                ).show()
-                return@registerForActivityResult
-            }
+        if (!fileName.endsWith(".zip", ignoreCase = true)) {
+            Toast.makeText(
+                this,
+                "请选择 ZIP 格式的游戏文件",
+                Toast.LENGTH_LONG
+            ).show()
+            return@registerForActivityResult
+        }
 
-            try {
-                contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+        var permissionSaved = true
+
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+
+            preferences.edit()
+                .putString("game_zip_uri", uri.toString())
+                .apply()
+
+        } catch (_: SecurityException) {
+            permissionSaved = false
+        }
+
+        selectedFileStatus =
+            "已选择：$fileName\n正在检查 ZIP 文件..."
+
+        updateFileStatus()
+        addLog("开始检查 ZIP 文件：$fileName")
+
+        Thread {
+
+            val result = GameArchiveInspector.inspect(
+                applicationContext,
+                uri
+            )
+
+            runOnUiThread {
+
+                val permissionText =
+                    if (permissionSaved) {
+                        "文件访问授权已保存"
+                    } else {
+                        "注意：文件长期访问授权失败"
+                    }
+
+                selectedFileStatus =
+                    "文件：$fileName\n" +
+                    "${result.message}\n" +
+                    "ZIP 条目数量：${result.entryCount}\n" +
+                    permissionText
+
+                updateFileStatus()
+
+                addLog(
+                    "ZIP 检查完成：${result.message}"
                 )
 
-                preferences.edit()
-                    .putString("game_zip_uri", uri.toString())
-                    .apply()
-
-                selectedFileStatus =
-                    "已选择：$fileName\n文件访问授权已保存"
-
-                updateFileStatus()
-                addLog("已导入文件：$fileName")
-
                 Toast.makeText(
                     this,
-                    "游戏文件已记录",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-            } catch (_: SecurityException) {
-
-                selectedFileStatus =
-                    "已选择：$fileName\n注意：文件授权无法长期保存"
-
-                updateFileStatus()
-                addLog("文件已选择，但长期授权失败")
-
-                Toast.makeText(
-                    this,
-                    "文件已选择，但长期授权失败",
+                    result.message,
                     Toast.LENGTH_LONG
                 ).show()
             }
-        }
+
+        }.start()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
