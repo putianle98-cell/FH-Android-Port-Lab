@@ -1,4 +1,3 @@
-
 package com.fhport.lab.launcher
 
 import android.app.ActivityManager
@@ -1263,8 +1262,39 @@ class MainLauncherActivity : ComponentActivity() {
                     10f,
                     GOLD,
                     true
-                         )
+                )
             )
+        }
+    }
+
+    private fun createCard(): LinearLayout {
+
+        val shape = GradientDrawable().apply {
+
+            setColor(Color.argb(224, 35, 55, 49))
+
+            cornerRadius = dp(19).toFloat()
+
+            setStroke(
+                dp(1),
+                Color.argb(110, 255, 255, 255)
+            )
+        }
+
+        return LinearLayout(this).apply {
+
+            orientation = LinearLayout.VERTICAL
+
+            setPadding(
+                dp(15),
+                dp(13),
+                dp(15),
+                dp(13)
+            )
+
+            background = shape
+
+            elevation = dp(2).toFloat()
         }
     }
 
@@ -1276,67 +1306,57 @@ class MainLauncherActivity : ComponentActivity() {
     ): TextView {
 
         return TextView(this).apply {
+
             text = value
             textSize = size
             setTextColor(color)
+
             gravity = Gravity.CENTER_VERTICAL
 
             if (bold) {
-                typeface = Typeface.DEFAULT_BOLD
+                setTypeface(typeface, Typeface.BOLD)
             }
 
-            setLineSpacing(dp(2).toFloat(), 1f)
+            setPadding(
+                0,
+                dp(3),
+                0,
+                dp(3)
+            )
         }
     }
 
     private fun actionButton(
-        title: String,
+        label: String,
         color: Int,
-        action: () -> Unit
+        action: (() -> Unit)? = null
     ): MaterialButton {
 
         return MaterialButton(this).apply {
-            text = title
-            textSize = 12f
+
+            text = label
+            textSize = 13f
+
             isAllCaps = false
-            cornerRadius = dp(12)
+
+            cornerRadius = dp(13)
+
             insetTop = 0
             insetBottom = 0
-            minHeight = dp(44)
-            minimumHeight = dp(44)
+
+            minHeight = dp(45)
+            minimumHeight = dp(45)
+
+            setTextColor(WHITE)
 
             backgroundTintList =
                 ColorStateList.valueOf(color)
 
-            setTextColor(WHITE)
-
-            setOnClickListener {
-                action()
+            if (action != null) {
+                setOnClickListener {
+                    action()
+                }
             }
-        }
-    }
-
-    private fun createCard(): LinearLayout {
-
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(
-                dp(17),
-                dp(14),
-                dp(17),
-                dp(14)
-            )
-
-            background = GradientDrawable().apply {
-                setColor(Color.argb(225, 22, 36, 34))
-                cornerRadius = dp(17).toFloat()
-                setStroke(
-                    dp(1),
-                    Color.argb(65, 229, 201, 130)
-                )
-            }
-
-            elevation = dp(3).toFloat()
         }
     }
 
@@ -1347,13 +1367,14 @@ class MainLauncherActivity : ComponentActivity() {
     ): LinearLayout {
 
         return LinearLayout(this).apply {
+
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
 
             val labelView = text(
                 label,
                 12f,
-                MUTED
+                WHITE
             )
 
             addView(
@@ -1365,19 +1386,21 @@ class MainLauncherActivity : ComponentActivity() {
                 )
             )
 
-            addView(
-                text(
-                    status,
-                    12f,
-                    statusColor,
-                    true
-                )
+            val statusView = text(
+                status,
+                11f,
+                statusColor,
+                true
             )
+
+            addView(statusView)
         }
     }
 
     private fun space(height: Int): View {
+
         return View(this).apply {
+
             layoutParams = LinearLayout.LayoutParams(
                 1,
                 dp(height)
@@ -1386,81 +1409,92 @@ class MainLauncherActivity : ComponentActivity() {
     }
 
     private fun matchWrap(): LinearLayout.LayoutParams {
+
         return LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
     }
 
+    private fun formatMemory(bytes: Long): String {
+
+        val gb = bytes / (1024.0 * 1024.0 * 1024.0)
+
+        return "%.2f GB".format(gb)
+    }
+
     private fun dp(value: Int): Int {
-        return (value * resources.displayMetrics.density).toInt()
+
+        return (
+            value * resources.displayMetrics.density
+        ).toInt()
     }
 
     // =========================================================
     // System UI
     // =========================================================
 
+    @Suppress("DEPRECATION")
     private fun hideSystemBars() {
 
-        window.statusBarColor = DARK
-        window.navigationBarColor = DARK
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            )
+    }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false)
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
 
-            window.insetsController?.let { controller ->
-                controller.hide(
-                    android.view.WindowInsets.Type.statusBars() or
-                        android.view.WindowInsets.Type.navigationBars()
-                )
+        super.onWindowFocusChanged(hasFocus)
 
-                controller.systemBarsBehavior =
-                    android.view.WindowInsetsController
-                        .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility =
-                (
-                    View.SYSTEM_UI_FLAG_FULLSCREEN or
-                        View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
-                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                    )
+        if (hasFocus) {
+            hideSystemBars()
         }
     }
 
     // =========================================================
-    // Background
+    // Seasonal Background
     // =========================================================
 
     private fun setRandomBackground() {
 
-        val root = findViewById<ViewGroup>(R.id.launcher_root)
-            ?: return
+        val lastIndex = preferences.getInt(
+            "last_background_index",
+            -1
+        )
 
-        val first = ColorDrawable(DARK)
+        val availableIndices = backgroundImages.indices
+            .filter { it != lastIndex }
 
-        val selected = backgroundImages[
-            Random.nextInt(backgroundImages.size)
+        val selectedIndex = availableIndices[
+            Random.nextInt(availableIndices.size)
         ]
 
-        val second = android.graphics.drawable.Drawable.createFromStream(
-            resources.openRawResource(selected),
-            null
-        ) ?: ColorDrawable(DARK)
+        val backgroundDrawable =
+            getDrawable(backgroundImages[selectedIndex]) ?: return
 
-        root.background = TransitionDrawable(
-            arrayOf(first, second)
-        ).apply {
-            isCrossFadeEnabled = true
-            startTransition(650)
-        }
+        val content =
+            findViewById<ViewGroup>(android.R.id.content)
 
-        root.foreground = ColorDrawable(
-            Color.argb(105, 8, 16, 18)
+        val rootView = content.getChildAt(0) ?: return
+
+        val transition = TransitionDrawable(
+            arrayOf(
+                ColorDrawable(DARK),
+                backgroundDrawable
+            )
         )
+
+        transition.isCrossFadeEnabled = true
+
+        rootView.background = transition
+
+        transition.startTransition(900)
+
+        preferences.edit()
+            .putInt("last_background_index", selectedIndex)
+            .apply()
     }
 }
