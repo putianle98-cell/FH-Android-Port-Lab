@@ -1,4 +1,3 @@
-
 package com.fhport.lab.launcher
 
 import android.content.Context
@@ -11,7 +10,9 @@ data class GameArchiveInfo(
     val gameDetected: Boolean,
     val entryCount: Int,
     val gameFiles: List<String>,
-    val message: String
+    val message: String,
+    val archiveType: String,
+    val nestedZipCount: Int
 )
 
 object GameArchiveInspector {
@@ -20,8 +21,18 @@ object GameArchiveInspector {
 
     private val gameMarkers = listOf(
         "forzahorizon4.exe",
-        "forza horizon 4",
         "microsoft.sunrisebasegame"
+    )
+
+    private val projectMarkers = listOf(
+        "settings.gradle",
+        "settings.gradle.kts",
+        "gradlew",
+        "build.gradle",
+        "build.gradle.kts",
+        "androidmanifest.xml",
+        "mainlauncheractivity.kt",
+        "cmakelists.txt"
     )
 
     fun inspect(
@@ -30,7 +41,10 @@ object GameArchiveInspector {
     ): GameArchiveInfo {
 
         val foundFiles = mutableListOf<String>()
+        val projectFiles = mutableSetOf<String>()
+
         var count = 0
+        var nestedZipCount = 0
         var detected = false
 
         try {
@@ -50,25 +64,52 @@ object GameArchiveInspector {
                         count++
 
                         if (count > MAX_ENTRIES) {
-                            return failure("ZIP 文件条目数量超过安全限制")
+                            return failure(
+                                "ZIP 文件条目数量超过安全限制"
+                            )
                         }
 
                         val name = entry.name
                             .replace('\\', '/')
 
-                        if (name.startsWith("/") ||
-                            name.split("/").any { it == ".." }
-                        ) {
-                            return failure("发现不安全的文件路径")
-                        }
-
                         val lower = name.lowercase(Locale.ROOT)
 
-                        if (gameMarkers.any { lower.contains(it) }) {
-                            detected = true
+                        val unsafe =
+                            name.startsWith("/") ||
+                            name.split("/").any { it == ".." } ||
+                            Regex("^[a-zA-Z]:").containsMatchIn(name)
 
-                            if (foundFiles.size < 30) {
-                                foundFiles.add(name)
+                        if (unsafe) {
+                            return failure(
+                                "发现不安全的文件路径"
+                            )
+                        }
+
+                        if (!entry.isDirectory) {
+
+                            if (lower.endsWith(".zip")) {
+                                nestedZipCount++
+                            }
+
+                            if (
+                                gameMarkers.any {
+                                    lower.contains(it)
+                                }
+                            ) {
+                                detected = true
+
+                                if (foundFiles.size < 50) {
+                                    foundFiles.add(name)
+                                }
+                            }
+
+                            val fileName =
+                                lower.substringAfterLast("/")
+
+                            if (
+                                projectMarkers.contains(fileName)
+                            ) {
+                                projectFiles.add(fileName)
                             }
                         }
 
@@ -77,16 +118,42 @@ object GameArchiveInspector {
                 }
             }
 
+            val archiveType: String
+            val message: String
+
+            when {
+
+                detected -> {
+                    archiveType = "FH4_GAME"
+                    message = "发现 FH4 游戏特征文件"
+                }
+
+                projectFiles.size >= 2 -> {
+                    archiveType = "ANDROID_PROJECT"
+                    message = "识别为 Android 工程压缩包"
+                }
+
+                nestedZipCount > 0 -> {
+                    archiveType = "NESTED_ARCHIVE"
+                    message =
+                        "发现内部 ZIP 文件，需要进一步检查"
+                }
+
+                else -> {
+                    archiveType = "UNKNOWN"
+                    message =
+                        "ZIP 可读取，但无法识别文件类型"
+                }
+            }
+
             return GameArchiveInfo(
                 valid = count > 0,
                 gameDetected = detected,
                 entryCount = count,
                 gameFiles = foundFiles,
-                message = if (detected) {
-                    "发现疑似 FH4 游戏文件"
-                } else {
-                    "ZIP 可读取，但尚未识别出 FH4 标志文件"
-                }
+                message = message,
+                archiveType = archiveType,
+                nestedZipCount = nestedZipCount
             )
 
         } catch (e: Exception) {
@@ -97,13 +164,18 @@ object GameArchiveInspector {
         }
     }
 
-    private fun failure(message: String): GameArchiveInfo {
+    private fun failure(
+        message: String
+    ): GameArchiveInfo {
+
         return GameArchiveInfo(
             valid = false,
             gameDetected = false,
             entryCount = 0,
             gameFiles = emptyList(),
-            message = message
+            message = message,
+            archiveType = "INVALID",
+            nestedZipCount = 0
         )
     }
 }
