@@ -142,10 +142,13 @@ private val openZipLauncher =
                     }
 
                 selectedFileStatus =
-                    "文件：$fileName\n" +
-                    "${result.message}\n" +
-                    "ZIP 条目数量：${result.entryCount}\n" +
-                    permissionText
+    "文件：$fileName\n" +
+    "文件类型：${result.archiveType}\n" +
+    "检查结果：${result.message}\n" +
+    "ZIP 条目数量：${result.entryCount}\n" +
+    "内部 ZIP 数量：${result.nestedZipCount}\n" +
+    "FH4 识别：${if (result.gameDetected) "已发现特征文件" else "尚未识别"}\n" +
+    permissionText
 
                 updateFileStatus()
 
